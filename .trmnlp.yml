@@ -1,0 +1,27 @@
+# TRMNLP configuration
+# {{ env.VARIABLE }} interpolation is available here
+---
+# auto-reload when files change (`watch: false` to disable)
+watch:
+  - .trmnlp.yml
+  - src
+
+# values of custom fields (defined in src/settings.yml)
+custom_fields:
+  calendar: calendar_1
+
+# override variables
+variables: {}
+
+# Time zone IANA identifier to inject into trmnl.user
+# https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+time_zone: America/Los_Angeles
+
+# plugin_merge strategy: the plugins this one reads, as "<keyname>_<id>" on TRMNL,
+# each mapped to the trmnlp project whose last fetched data stands in for it
+merged_plugins:
+  calendar_1: fixtures/apple-calendar
+
+# rule IDs whose findings `trmnlp lint` drops
+ignored_lint_rules:
+  - author_contact_method

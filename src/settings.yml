@@ -1,0 +1,30 @@
+#
+# Changes to this file will be overwritten by `trmnlp pull`.
+#
+# Docs: https://help.trmnl.com/en/articles/10542599-importing-and-exporting-private-plugins#h_581fb988f0
+#
+---
+strategy: plugin_merge
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: latest
+polling_url: ''
+polling_headers: ''
+name: 'Today: Calendar'
+description: 'Your day, with a view ahead.'
+refresh_interval: 60
+custom_fields:
+  - keyname: calendar
+    field_type: plugin_instance_select
+    name: Apple Calendar
+    description: The calendar plugin your TRMNL Companion app syncs Apple Calendar events into.
+  - keyname: light_mode
+    field_type: select
+    name: Light Mode
+    description: Use a white calendar instead of the default dark view.
+    default: dark
+    options:
+      - Dark: dark
+      - Light: light

@@ -1,0 +1,158 @@
+<style>
+  .cal {
+    --cal-bg: #000;
+    --cal-fg: #fff;
+    --cal-dim: #999;
+    --cal-chip-bg: #fff;
+    --cal-chip-fg: #000;
+    background: var(--cal-bg);
+    color: var(--cal-fg);
+    border-radius: 8px;
+    padding: 6px 8px;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  .cal--light {
+    --cal-bg: #fff;
+    --cal-fg: #000;
+    --cal-dim: #777;
+    --cal-chip-bg: #000;
+    --cal-chip-fg: #fff;
+    border: 2px solid #000;
+  }
+
+  .cal__grid {
+    display: flex;
+    flex-flow: column wrap;
+    gap: 6px 10px;
+    height: 100%;
+    align-content: flex-start;
+    overflow: hidden;
+  }
+
+  .cal__day {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .cal__grid--c2 .cal__day { width: 50%; }
+  .cal__grid--c3 .cal__day { width: 33.333%; }
+  .cal__grid--c4 .cal__day { width: 25%; }
+  .cal__grid--c5 .cal__day { width: 20%; }
+  .cal__grid--c6 .cal__day { width: 16.666%; }
+
+  .cal__chip {
+    display: inline-block;
+    background: var(--cal-chip-bg);
+    color: var(--cal-chip-fg);
+    border-radius: 4px;
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+
+  .cal__day--today {
+    outline: 2px solid var(--cal-fg);
+    outline-offset: 1px;
+    border-radius: 4px;
+  }
+
+  .cal__event {
+    margin-top: 3px;
+  }
+
+  .cal__title {
+    display: block;
+    color: var(--cal-fg);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .cal__title--allday {
+    text-decoration: underline;
+  }
+
+  .cal__time {
+    display: block;
+    color: var(--cal-dim);
+  }
+
+  .cal__list .cal__dayhead {
+    margin-top: 6px;
+  }
+
+  .cal__list .index {
+    color: var(--cal-fg);
+  }
+
+  .cal__empty {
+    padding: 12px 4px;
+    color: var(--cal-dim);
+  }
+</style>
+
+{% template calendar %}
+{% assign raw = events %}
+{% if raw == nil %}{% assign raw = '' | split: '|' %}{% endif %}
+{% assign sorted = raw | sort: 'date_time' %}
+{% assign today = 0 | days_ago: tz | date: '%Y-%m-%d' %}
+<div class="cal {% if light == 'light' %}cal--light{% else %}cal--dark{% endif %}">
+{% if sorted.size == 0 %}
+  <div class="cal__empty description">No events</div>
+{% elsif layout == 'list' %}
+  <div class="layout cal__list">
+    <div class="list" data-list-limit="true" data-list-hidden-count="true">
+      {% assign cur = ' ' %}
+      {% for e in sorted %}
+        {% assign d = e.date_time | date: '%Y-%m-%d' %}
+        {% if d >= today %}
+          {% if d != cur %}
+            <div class="cal__dayhead"><span class="cal__chip label label--small">{{ e.date_time | date: '%a %-d %b' }}</span></div>
+            {% assign cur = d %}
+          {% endif %}
+          <div class="item cal__event{% if e.all_day %} cal__event--allday{% endif %}">
+            <div class="meta">
+              {% if e.all_day %}
+                <span class="index">&bull;</span>
+              {% else %}
+                <span class="index">{{ e.start }}</span>
+              {% endif %}
+            </div>
+            <div class="content">
+              <span class="cal__title title title--small{% if e.all_day %} cal__title--allday{% endif %}">{{ e.summary }}</span>
+              {% if e.end != '' and e.all_day != true %}
+                <span class="cal__time label label--small">&ndash; {{ e.end }}</span>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+{% else %}
+  <div class="cal__grid cal__grid--c{{ columns }}">
+    {% assign cur = ' ' %}
+    {% for e in sorted %}
+      {% assign d = e.date_time | date: '%Y-%m-%d' %}
+      {% if d >= today %}
+        {% if d != cur %}
+          {% if cur != ' ' %}</div>{% endif %}
+          <div class="cal__day{% if d == today %} cal__day--today{% endif %}">
+            <span class="cal__chip label label--small">{{ e.date_time | date: '%a %-d %b' }}</span>
+          {% assign cur = d %}
+        {% endif %}
+        <div class="cal__event{% if e.all_day %} cal__event--allday{% endif %}">
+          {% if e.all_day %}
+            <span class="cal__title title title--small cal__title--allday">{{ e.summary }}</span>
+          {% else %}
+            <span class="cal__title title title--small">{{ e.summary }}</span>
+            <span class="cal__time label label--small">{% if e.end != '' %}{{ e.start }} &ndash; {{ e.end }}{% else %}{{ e.start }}{% endif %}</span>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+    {% if cur != ' ' %}</div>{% endif %}
+  </div>
+{% endif %}
+</div>
+{% endtemplate %}
