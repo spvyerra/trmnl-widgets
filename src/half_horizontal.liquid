@@ -1,5 +1,5 @@
 {% assign today_label = 0 | days_ago: trmnl.user.time_zone_iana | date: '%a, %b %-d' %}
-{% render 'calendar', layout: 'list', light: trmnl.plugin_settings.custom_fields_values.light_mode, tz: trmnl.user.time_zone_iana, events: calendar.merge_variables.events %}
+{% render 'calendar', layout: 'list', light: trmnl.plugin_settings.custom_fields_values.light_mode, tz: trmnl.user.time_zone_iana, events: events %}
 
 <div class="title_bar">
   <span class="title">Today: Calendar</span>

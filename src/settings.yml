@@ -4,22 +4,24 @@
 # Docs: https://help.trmnl.com/en/articles/10542599-importing-and-exporting-private-plugins#h_581fb988f0
 #
 ---
-strategy: plugin_merge
+strategy: polling
 no_screen_padding: 'no'
 dark_mode: 'no'
 static_data: ''
 polling_verb: get
 framework_version: latest
-polling_url: ''
-polling_headers: ''
+polling_url: >-
+  https://www.googleapis.com/calendar/v3/calendars/{{ calendar_id }}/events?timeMin={{ 'now' | date: '%s' | minus: 172800 | date: '%Y-%m-%dT%H:%M:%S%:z' }}&timeMax={{ 'now' | date: '%s' | plus: 3888000 | date: '%Y-%m-%dT%H:%M:%S%:z' }}&singleEvents=true&orderBy=startTime&maxResults=250&fields=items(summary,start,end,status)
+polling_headers: Authorization=Bearer {{ oauth_access_token }}
 name: 'Today: Calendar'
 description: 'Your day, with a view ahead.'
 refresh_interval: 60
 custom_fields:
-  - keyname: calendar
-    field_type: plugin_instance_select
-    name: Apple Calendar
-    description: The calendar plugin your TRMNL Companion app syncs Apple Calendar events into.
+  - keyname: calendar_id
+    field_type: string
+    name: Calendar ID
+    description: 'Google Calendar ID to show. "primary" is your main calendar; find others in Google Calendar settings.'
+    default: primary
   - keyname: light_mode
     field_type: select
     name: Light Mode
@@ -28,3 +30,7 @@ custom_fields:
     options:
       - Dark: dark
       - Light: light
+oauth_enabled: 'true'
+oauth_authorize_url: https://accounts.google.com/o/oauth2/v2/auth
+oauth_token_url: https://oauth2.googleapis.com/token
+oauth_scopes: https://www.googleapis.com/auth/calendar.readonly

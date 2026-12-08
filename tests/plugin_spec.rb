@@ -8,9 +8,11 @@ RSpec.describe 'Today: Calendar' do
   let(:reference) { Time.now.utc }
   let(:now) { reference.iso8601 }
 
-  # Sample events in the shape TRMNL Companion posts to the calendar plugin,
+  MOCK_URL = 'https://www.googleapis.com/calendar/v3/calendars/*/events*'
+
+  # Sample events in the shape the Google Calendar API returns,
   # dated relative to the example's reference time so nothing goes stale.
-  def build_events(reference)
+  def build_items(reference)
     zone = ActiveSupport::TimeZone['America/Los_Angeles']
     day = reference.in_time_zone(zone).to_date
 
@@ -18,19 +20,16 @@ RSpec.describe 'Today: Calendar' do
       start = zone.local(day.year, day.month, day.day, hour, minute) + offset.days
       finish = start + duration.minutes
       {
-        'summary' => summary, 'start' => start.strftime('%H:%M'),
-        'start_full' => start.iso8601(3), 'date_time' => start.iso8601(3),
-        'end' => finish.strftime('%H:%M'), 'end_full' => finish.iso8601(3),
-        'all_day' => false, 'description' => '', 'status' => 'confirmed', 'calname' => 'Work'
+        'summary' => summary, 'status' => 'confirmed',
+        'start' => { 'dateTime' => start.iso8601 },
+        'end' => { 'dateTime' => finish.iso8601 }
       }
     end
     all_day = lambda do |offset, summary|
-      start = zone.local(day.year, day.month, day.day) + offset.days
       {
-        'summary' => summary, 'start' => '00:00',
-        'start_full' => start.iso8601(3), 'date_time' => start.iso8601(3),
-        'end' => '00:00', 'end_full' => (start + 1.day).iso8601(3),
-        'all_day' => true, 'description' => '', 'status' => 'confirmed', 'calname' => 'Personal'
+        'summary' => summary, 'status' => 'confirmed',
+        'start' => { 'date' => (day + offset.days).iso8601 },
+        'end' => { 'date' => (day + (offset + 1).days).iso8601 }
       }
     end
 
@@ -49,17 +48,22 @@ RSpec.describe 'Today: Calendar' do
       timed.call(6, 10, 0, 45, 'Quarterly planning'),
       timed.call(7, 15, 30, 30, 'Coffee with Alex'),
       timed.call(12, 10, 0, 30, 'Weekly retro'),
-      all_day.call(15, 'Passport expires soon')
-    ].sort_by { |e| e['date_time'] }
+      all_day.call(15, 'Passport expires soon'),
+      { 'summary' => 'Cancelled meeting', 'status' => 'cancelled',
+        'start' => { 'dateTime' => (reference + 1.day).iso8601 },
+        'end' => { 'dateTime' => (reference + 1.day + 3600).iso8601 } }
+    ].sort_by { |i| i.dig('start', 'dateTime') || i.dig('start', 'date').to_s }
   end
 
-  let(:data) { { 'calendar' => { 'merge_variables' => { 'events' => build_events(reference) } } } }
+  let(:mocks) do
+    { MOCK_URL => { json: { 'kind' => 'calendar#events', 'summary' => 'Primary', 'items' => build_items(reference) } } }
+  end
 
   # Every view on TRMNL's devices, a failing API and every select option, checked for page errors and leaked values.
   it_behaves_like 'a publishable recipe'
 
   it 'shows today\'s events and the days ahead' do
-    screen = trmnl.render(data:, now:)
+    screen = trmnl.render(mocks:, now:)
 
     expect(screen).to have_text('Team standup')
     expect(screen).to have_text('Dentist appointment')
@@ -67,7 +71,7 @@ RSpec.describe 'Today: Calendar' do
   end
 
   it 'shows the empty state when the calendar has no events' do
-    screen = trmnl.render(data: { 'calendar' => { 'merge_variables' => { 'events' => [] } } }, now:)
+    screen = trmnl.render(mocks: { MOCK_URL => { json: { 'items' => [] } } }, now:)
 
     expect(screen).to have_text('No events')
     expect(screen).to have_no_problems.and(have_no_leaked_text)
