@@ -11,7 +11,7 @@ static_data: ''
 polling_verb: get
 framework_version: latest
 polling_url: >-
-  https://www.googleapis.com/calendar/v3/calendars/{{ calendar_id }}/events?timeMin={{ 'now' | date: '%s' | minus: 172800 | date: '%Y-%m-%dT%H:%M:%S%:z' }}&timeMax={{ 'now' | date: '%s' | plus: 3888000 | date: '%Y-%m-%dT%H:%M:%S%:z' }}&singleEvents=true&orderBy=startTime&maxResults=250&fields=items(summary,start,end,status)
+  https://www.googleapis.com/calendar/v3/calendars/{{ calendar_id }}/events?timeMin={{ 'now' | date: '%s' | minus: 172800 | date: '%Y-%m-%dT%H:%M:%S%:z' | replace: '+', '%2B' }}&timeMax={{ 'now' | date: '%s' | plus: 3888000 | date: '%Y-%m-%dT%H:%M:%S%:z' | replace: '+', '%2B' }}&singleEvents=true&orderBy=startTime&maxResults=250&fields=items(summary,start,end,status)
 polling_headers: Authorization=Bearer {{ oauth_access_token }}
 name: 'Today: Calendar'
 description: 'Your day, with a view ahead.'

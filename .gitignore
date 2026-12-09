@@ -3,3 +3,6 @@ _build/
 
 # trmnlp test --report output
 report/
+
+# local OAuth credentials for trmnlp serve
+.env
