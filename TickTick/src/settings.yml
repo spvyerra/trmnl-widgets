@@ -8,10 +8,18 @@ strategy: polling
 no_screen_padding: 'no'
 dark_mode: 'no'
 static_data: ''
-polling_verb: get
+polling_verb: post
 framework_version: latest
-polling_url: ''
-polling_headers: ''
+polling_url: https://api.ticktick.com/open/v1/task/filter
+polling_headers: |
+  Authorization=Bearer {{ api_token }}
+  Content-Type=application/json
+polling_body: '{"status":[0]}'
 name: TickTick
-description: ''
-refresh_interval: 1440
+description: 'Undone TickTick tasks by due date.'
+refresh_interval: 15
+custom_fields:
+  - keyname: api_token
+    field_type: password
+    name: TickTick API token
+    description: 'Personal API token from TickTick Settings > Account > API Token.'

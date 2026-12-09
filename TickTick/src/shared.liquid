@@ -1,1 +1,83 @@
-
+{% template tasks %}
+{% assign column_list = columns %}
+{% if column_list == nil %}{% assign column_list = '' | split: '|' %}{% endif %}
+{% assign has_tasks = false %}
+{% for column in column_list %}
+  {% if column.tasks.size > 0 %}{% assign has_tasks = true %}{% endif %}
+{% endfor %}
+{% if has_tasks == false %}
+  <div class="layout layout--col layout--center">
+    <span class="title title--large">No undone tasks</span>
+  </div>
+{% elsif mode == 'list' %}
+  <div class="layout">
+    <div class="list" data-list-limit="true" data-list-hidden-count="true">
+      {% for column in column_list %}
+        {% if column.tasks.size > 0 %}
+          <div class="item">
+            <div class="meta"></div>
+            <div class="content">
+              <span class="label label--base group-header">{{ column.title }} · {{ column.date }}</span>
+            </div>
+          </div>
+          {% if column.overdue_count > 0 %}
+            <div class="item">
+              <div class="meta"></div>
+              <div class="content">
+                <span class="label label--small">Overdue</span>
+              </div>
+            </div>
+          {% endif %}
+          {% for task in column.tasks %}
+            <div class="item">
+              <div class="meta"></div>
+              <div class="content">
+                <span class="title title--small">{{ task.title }}</span>
+                <div class="flex gap--small">
+                  {% if task.time != '' %}<span class="label label--small">{{ task.time }}</span>{% endif %}
+                  {% if task.all_day %}<span class="label label--small">All day</span>{% endif %}
+                  {% if task.project != '' %}<span class="label label--small">{{ task.project }}</span>{% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+{% else %}
+  <div class="layout layout--col layout--stretch gap">
+    <div class="columns">
+      {% for column in column_list %}
+        <div class="column" data-overflow="true" data-overflow-counter="true">
+          <span class="label label--base group-header">{{ column.title }} · {{ column.date }}</span>
+          {% if column.overdue_count > 0 %}
+            <span class="label label--small group-header">Overdue</span>
+          {% endif %}
+          {% for task in column.tasks %}
+            <div class="item">
+              <div class="meta"></div>
+              <div class="content">
+                <span class="title title--small">{{ task.title }}</span>
+                <div class="flex gap--small">
+                  {% if task.time != '' %}<span class="label label--small">{{ task.time }}</span>{% endif %}
+                  {% if task.all_day %}<span class="label label--small">All day</span>{% endif %}
+                  {% if task.project != '' %}<span class="label label--small">{{ task.project }}</span>{% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+          {% if column.tasks.size == 0 %}
+            <div class="item">
+              <div class="meta"></div>
+              <div class="content">
+                <span class="description">No tasks</span>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endtemplate %}
