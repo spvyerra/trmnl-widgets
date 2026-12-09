@@ -1,5 +1,16 @@
 <style>
-  .cal {
+  .split {
+    display: flex;
+    gap: 8px;
+    height: 100%;
+  }
+
+  .split > .cal {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cal, .side {
     --cal-bg: #000;
     --cal-fg: #fff;
     --cal-dim: #999;
@@ -13,13 +24,88 @@
     box-sizing: border-box;
   }
 
-  .cal--light {
+  .cal--light, .side--light {
     --cal-bg: #fff;
     --cal-fg: #000;
     --cal-dim: #777;
     --cal-chip-bg: #000;
     --cal-chip-fg: #fff;
     border: 2px solid #000;
+  }
+
+  .side {
+    flex: 0 0 30%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
+  }
+
+  .side__date {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+
+  .side__section {
+    color: var(--cal-dim);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 4px;
+  }
+
+  .side__events {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .side__event {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    margin-top: 3px;
+  }
+
+  .side__event .cal__time {
+    flex: 0 0 auto;
+    min-width: 38px;
+  }
+
+  .side__event .cal__title {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .side__month {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1px 2px;
+    margin-top: 2px;
+  }
+
+  .side__month .dow {
+    color: var(--cal-dim);
+    font-size: 9px;
+    text-align: center;
+  }
+
+  .side__month .day {
+    font-size: 10px;
+    text-align: center;
+    line-height: 1.5;
+    border-radius: 3px;
+  }
+
+  .side__month .day--today {
+    background: var(--cal-fg);
+    color: var(--cal-bg);
+    font-weight: bold;
+  }
+
+  .side__month .day--pad {
+    visibility: hidden;
   }
 
   .cal__grid {
@@ -154,5 +240,50 @@
     {% if cur != ' ' %}</div>{% endif %}
   </div>
 {% endif %}
+</div>
+{% endtemplate %}
+
+{% template sidebar %}
+{% assign raw = events %}
+{% if raw == nil %}{% assign raw = '' | split: '|' %}{% endif %}
+{% assign sorted = raw | sort: 'date_time' %}
+{% assign today = 0 | days_ago: tz | date: '%Y-%m-%d' %}
+<div class="side {% if light == 'light' %}side--light{% else %}side--dark{% endif %}">
+  <div class="side__date title">{{ date_label }}</div>
+
+  <div class="side__section">Today</div>
+  <div class="side__events">
+    {% assign found = false %}
+    {% for e in sorted %}
+      {% assign d = e.date_time | date: '%Y-%m-%d' %}
+      {% if d == today %}
+        {% assign found = true %}
+        <div class="side__event">
+          {% if e.all_day %}
+            <span class="cal__time label label--small">All day</span>
+            <span class="cal__title title title--small cal__title--allday">{{ e.summary }}</span>
+          {% else %}
+            <span class="cal__time label label--small">{{ e.start }}</span>
+            <span class="cal__title title title--small">{{ e.summary }}</span>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+    {% unless found %}
+      <div class="cal__empty description">No events today</div>
+    {% endunless %}
+  </div>
+
+  <div class="side__section">{{ month.label }}</div>
+  <div class="side__month">
+    <span class="dow">S</span><span class="dow">M</span><span class="dow">T</span><span class="dow">W</span><span class="dow">T</span><span class="dow">F</span><span class="dow">S</span>
+    {% for cell in month.cells %}
+      {% if cell.text == '' %}
+        <span class="day day--pad"></span>
+      {% else %}
+        <span class="day{% if cell.today %} day--today{% endif %}">{{ cell.text }}</span>
+      {% endif %}
+    {% endfor %}
+  </div>
 </div>
 {% endtemplate %}

@@ -1,3 +1,4 @@
+import calendar
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -46,7 +47,21 @@ def run(input):
         })
 
     events.sort(key=lambda e: e["date_time"])
-    return {"events": events}
+
+    today = datetime.now(tz).date()
+    cells = []
+    for week in calendar.monthcalendar(today.year, today.month):
+        for day in week:
+            cells.append({
+                "text": "" if day == 0 else str(day),
+                "today": day == today.day,
+            })
+
+    return {
+        "events": events,
+        "today": today.isoformat(),
+        "month": {"label": today.strftime("%B %Y"), "cells": cells},
+    }
 
 
 def parse_dt(value):

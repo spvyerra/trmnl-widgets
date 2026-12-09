@@ -1,5 +1,10 @@
-{% assign today_label = 0 | days_ago: trmnl.user.time_zone_iana | date: '%a, %b %-d' %}
-{% render 'calendar', layout: 'grid', columns: 5, light: trmnl.plugin_settings.custom_fields_values.light_mode, tz: trmnl.user.time_zone_iana, events: events %}
+{% assign tz = trmnl.user.time_zone_iana %}
+{% assign today_label = 0 | days_ago: tz | date: '%a, %b %-d' %}
+{% assign date_label = 0 | days_ago: tz | date: '%A, %B %-d, %Y' %}
+<div class="split">
+  {% render 'sidebar', date_label: date_label, light: trmnl.plugin_settings.custom_fields_values.light_mode, tz: tz, events: events, month: month %}
+  {% render 'calendar', layout: 'grid', columns: 4, light: trmnl.plugin_settings.custom_fields_values.light_mode, tz: tz, events: events %}
+</div>
 
 <div class="title_bar">
   <span class="title">Today: Calendar</span>
