@@ -2,6 +2,8 @@
 
 A [TRMNL](https://trmnl.com) plugin that shows today and the days ahead from any iCal feed - Google Calendar, Outlook, Fastmail, or a mix of several.
 
+![Today: Calendar full view](screenshot.png)
+
 Full screen shows a multi-day grid with a sidebar (today's events, mini month); the smaller layouts show a chronological list or a compact grid. Dark and light calendar themes are both supported.
 
 ## Setup
