@@ -4,7 +4,7 @@ watch:
 - src
 time_zone: America/Los_Angeles
 custom_fields:
-  calendar_id: primary
+  ical_url: "{{ env.ICAL_URL }}"
   light_mode: dark
 variables: {}
 ignored_lint_rules:

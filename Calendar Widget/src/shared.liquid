@@ -61,14 +61,14 @@
   }
 
   .side .side__date {
-    font-size: 15px;
+    font-size: 0.9375rem;
     line-height: 1.2;
     color: var(--cal-fg);
   }
 
   .side__section {
     color: var(--cal-dim);
-    font-size: 11px;
+    font-size: 0.6875rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     margin-top: 4px;
@@ -106,12 +106,12 @@
 
   .side__month .dow {
     color: var(--cal-dim);
-    font-size: 9px;
+    font-size: 0.5625rem;
     text-align: center;
   }
 
   .side__month .day {
-    font-size: 10px;
+    font-size: 0.625rem;
     text-align: center;
     line-height: 1.5;
     border-radius: 3px;
@@ -204,10 +204,16 @@
 </style>
 
 {% template calendar %}
-{% assign raw = events %}
-{% if raw == nil %}{% assign raw = '' | split: '|' %}{% endif %}
-{% assign sorted = raw | sort: 'date_time' %}
-{% assign today = 0 | days_ago: tz | date: '%Y-%m-%d' %}
+{% comment %}Transform output wins; raw iCal payload is the fallback for renderers without transforms.{% endcomment %}
+{% if events != nil %}
+  {% assign sorted = events %}
+{% elsif ical != nil %}
+  {% assign sorted = ical | sort: 'DTSTART' %}
+{% else %}
+  {% assign sorted = '' | split: '|' %}
+{% endif %}
+{% assign tz = tz | default: 'UTC' %}
+{% if today == nil %}{% assign today = 0 | days_ago: tz | date: '%Y-%m-%d' %}{% endif %}
 <div class="cal {% if light == 'light' %}cal--light{% else %}cal--dark{% endif %}">
 {% if sorted.size == 0 %}
   <div class="cal__empty description">No events</div>
@@ -216,24 +222,40 @@
     <div class="list" data-list-limit="true" data-list-hidden-count="true">
       {% assign cur = ' ' %}
       {% for e in sorted %}
-        {% assign d = e.date_time | date: '%Y-%m-%d' %}
+        {% assign dt = e.date_time | default: e.DTSTART %}
+        {% assign d = dt | date: '%Y-%m-%d' %}
+        {% assign title = e.summary | default: e.SUMMARY | default: '(No title)' %}
+        {% assign allday = e.all_day %}
+        {% if allday == nil %}
+          {% assign allday = false %}
+          {% assign sd = e.DTSTART | date: '%Y-%m-%d' %}
+          {% assign ed = e.DTEND | default: e.DTSTART | date: '%Y-%m-%d' %}
+          {% if e.DTSTART contains 'T00:00' and sd != ed %}{% assign allday = true %}
+          {% else %}{% unless e.DTSTART contains 'T' %}{% assign allday = true %}{% endunless %}{% endif %}
+        {% endif %}
+        {% assign tstart = e.start | default: '' %}
+        {% assign tend = e.end | default: '' %}
+        {% if allday != true %}
+          {% if tstart == '' %}{% assign tstart = e.DTSTART | date: '%-I:%M %p' %}{% endif %}
+          {% if tend == '' %}{% assign tend = e.DTEND | default: e.DTSTART | date: '%-I:%M %p' %}{% endif %}
+        {% endif %}
         {% if d >= today %}
           {% if d != cur %}
-            <div class="item cal__dayhead"><span class="cal__chip label label--small">{{ e.date_time | date: '%a %-d %b' }}</span></div>
+            <div class="item cal__dayhead"><span class="cal__chip label label--small">{{ dt | date: '%a %-d %b' }}</span></div>
             {% assign cur = d %}
           {% endif %}
-          <div class="item cal__event{% if e.all_day %} cal__event--allday{% endif %}">
+          <div class="item cal__event{% if allday %} cal__event--allday{% endif %}">
             <div class="meta">
-              {% if e.all_day %}
+              {% if allday %}
                 <span class="index">&bull;</span>
               {% else %}
-                <span class="index">{{ e.start }}</span>
+                <span class="index">{{ tstart }}</span>
               {% endif %}
             </div>
             <div class="content">
-              <span class="cal__title title title--small{% if e.all_day %} cal__title--allday{% endif %}">{{ e.summary }}</span>
-              {% if e.end != '' and e.all_day != true %}
-                <span class="cal__time label label--small">&ndash; {{ e.end }}</span>
+              <span class="cal__title title title--small{% if allday %} cal__title--allday{% endif %}">{{ title }}</span>
+              {% if tend != '' and allday != true %}
+                <span class="cal__time label label--small">&ndash; {{ tend }}</span>
               {% endif %}
             </div>
           </div>
@@ -245,20 +267,36 @@
   <div class="cal__grid cal__grid--c{{ columns }}">
     {% assign cur = ' ' %}
     {% for e in sorted %}
-      {% assign d = e.date_time | date: '%Y-%m-%d' %}
+      {% assign dt = e.date_time | default: e.DTSTART %}
+      {% assign d = dt | date: '%Y-%m-%d' %}
+      {% assign title = e.summary | default: e.SUMMARY | default: '(No title)' %}
+      {% assign allday = e.all_day %}
+      {% if allday == nil %}
+        {% assign allday = false %}
+        {% assign sd = e.DTSTART | date: '%Y-%m-%d' %}
+        {% assign ed = e.DTEND | default: e.DTSTART | date: '%Y-%m-%d' %}
+        {% if e.DTSTART contains 'T00:00' and sd != ed %}{% assign allday = true %}
+        {% else %}{% unless e.DTSTART contains 'T' %}{% assign allday = true %}{% endunless %}{% endif %}
+      {% endif %}
+      {% assign tstart = e.start | default: '' %}
+      {% assign tend = e.end | default: '' %}
+      {% if allday != true %}
+        {% if tstart == '' %}{% assign tstart = e.DTSTART | date: '%-I:%M %p' %}{% endif %}
+        {% if tend == '' %}{% assign tend = e.DTEND | default: e.DTSTART | date: '%-I:%M %p' %}{% endif %}
+      {% endif %}
       {% if d >= today %}
         {% if d != cur %}
           {% if cur != ' ' %}</div>{% endif %}
           <div class="cal__day{% if d == today %} cal__day--today{% endif %}">
-            <span class="cal__chip label label--small">{{ e.date_time | date: '%a %-d %b' }}</span>
+            <span class="cal__chip label label--small">{{ dt | date: '%a %-d %b' }}</span>
           {% assign cur = d %}
         {% endif %}
-        <div class="cal__event{% if e.all_day %} cal__event--allday{% endif %}">
-          {% if e.all_day %}
-            <span class="cal__title title title--small cal__title--allday">{{ e.summary }}</span>
+        <div class="cal__event{% if allday %} cal__event--allday{% endif %}">
+          {% if allday %}
+            <span class="cal__title title title--small cal__title--allday">{{ title }}</span>
           {% else %}
-            <span class="cal__title title title--small">{{ e.summary }}</span>
-            <span class="cal__time label label--small">{% if e.end != '' %}{{ e.start }} &ndash; {{ e.end }}{% else %}{{ e.start }}{% endif %}</span>
+            <span class="cal__title title title--small">{{ title }}</span>
+            <span class="cal__time label label--small">{% if tend != '' %}{{ tstart }} &ndash; {{ tend }}{% else %}{{ tstart }}{% endif %}</span>
           {% endif %}
         </div>
       {% endif %}
@@ -270,10 +308,15 @@
 {% endtemplate %}
 
 {% template sidebar %}
-{% assign raw = events %}
-{% if raw == nil %}{% assign raw = '' | split: '|' %}{% endif %}
-{% assign sorted = raw | sort: 'date_time' %}
-{% assign today = 0 | days_ago: tz | date: '%Y-%m-%d' %}
+{% if events != nil %}
+  {% assign sorted = events %}
+{% elsif ical != nil %}
+  {% assign sorted = ical | sort: 'DTSTART' %}
+{% else %}
+  {% assign sorted = '' | split: '|' %}
+{% endif %}
+{% assign tz = tz | default: 'UTC' %}
+{% if today == nil %}{% assign today = 0 | days_ago: tz | date: '%Y-%m-%d' %}{% endif %}
 <div class="side {% if light == 'light' %}side--light{% else %}side--dark{% endif %}">
   <div class="side__date title">{{ date_label }}</div>
 
@@ -281,16 +324,28 @@
   <div class="side__events">
     {% assign found = false %}
     {% for e in sorted %}
-      {% assign d = e.date_time | date: '%Y-%m-%d' %}
+      {% assign dt = e.date_time | default: e.DTSTART %}
+      {% assign d = dt | date: '%Y-%m-%d' %}
+      {% assign title = e.summary | default: e.SUMMARY | default: '(No title)' %}
+      {% assign allday = e.all_day %}
+      {% if allday == nil %}
+        {% assign allday = false %}
+        {% assign sd = e.DTSTART | date: '%Y-%m-%d' %}
+        {% assign ed = e.DTEND | default: e.DTSTART | date: '%Y-%m-%d' %}
+        {% if e.DTSTART contains 'T00:00' and sd != ed %}{% assign allday = true %}
+        {% else %}{% unless e.DTSTART contains 'T' %}{% assign allday = true %}{% endunless %}{% endif %}
+      {% endif %}
+      {% assign tstart = e.start | default: '' %}
+      {% if allday != true and tstart == '' %}{% assign tstart = e.DTSTART | date: '%-I:%M %p' %}{% endif %}
       {% if d == today %}
         {% assign found = true %}
         <div class="side__event">
-          {% if e.all_day %}
+          {% if allday %}
             <span class="cal__time label label--small">All day</span>
-            <span class="cal__title title title--small cal__title--allday">{{ e.summary }}</span>
+            <span class="cal__title title title--small cal__title--allday">{{ title }}</span>
           {% else %}
-            <span class="cal__time label label--small">{{ e.start }}</span>
-            <span class="cal__title title title--small">{{ e.summary }}</span>
+            <span class="cal__time label label--small">{{ tstart }}</span>
+            <span class="cal__title title title--small">{{ title }}</span>
           {% endif %}
         </div>
       {% endif %}
@@ -300,16 +355,35 @@
     {% endunless %}
   </div>
 
-  <div class="side__section">{{ month.label }}</div>
+  {% assign mlabel = month.label %}
+  {% if mlabel == nil %}{% assign mlabel = 0 | days_ago: tz | date: '%B %Y' %}{% endif %}
+  <div class="side__section">{{ mlabel }}</div>
   <div class="side__month">
     <span class="dow">S</span><span class="dow">M</span><span class="dow">T</span><span class="dow">W</span><span class="dow">T</span><span class="dow">F</span><span class="dow">S</span>
-    {% for cell in month.cells %}
-      {% if cell.text == '' %}
-        <span class="day day--pad"></span>
-      {% else %}
-        <span class="day{% if cell.today %} day--today{% endif %}">{{ cell.text }}</span>
-      {% endif %}
-    {% endfor %}
+    {% if month.cells != nil %}
+      {% for cell in month.cells %}
+        {% if cell.text == '' %}
+          <span class="day day--pad"></span>
+        {% else %}
+          <span class="day{% if cell.today %} day--today{% endif %}">{{ cell.text }}</span>
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      {% comment %}No transform: rebuild the month grid from today with days_ago.{% endcomment %}
+      {% assign dom = 0 | days_ago: tz | date: '%d' | plus: 0 %}
+      {% assign fd = dom | minus: 1 | days_ago: tz | date: '%w' | plus: 0 %}
+      {% assign mkey = 0 | days_ago: tz | date: '%Y-%m' %}
+      {% assign tkey = 0 | days_ago: tz | date: '%Y-%m-%d' %}
+      {% for k in (0..41) %}
+        {% assign kd = dom | minus: 1 | minus: k | plus: fd | days_ago: tz | date: '%Y-%m-%d' %}
+        {% assign km = kd | slice: 0, 7 %}
+        {% if km == mkey %}
+          <span class="day{% if kd == tkey %} day--today{% endif %}">{{ kd | date: '%-d' }}</span>
+        {% else %}
+          <span class="day day--pad"></span>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
   </div>
 </div>
 {% endtemplate %}

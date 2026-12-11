@@ -8,29 +8,37 @@ RSpec.describe 'Today: Calendar' do
   let(:reference) { Time.now.utc }
   let(:now) { reference.iso8601 }
 
-  MOCK_URL = 'https://www.googleapis.com/calendar/v3/calendars/*/events*'
+  MOCK_URL = 'https://calendar.example.com/basic.ics'
+  MOCK_URL_2 = 'https://calendar.example.com/holidays.ics'
 
-  # Sample events in the shape the Google Calendar API returns,
+  # Sample events in the shape the server's iCal parser produces,
   # dated relative to the example's reference time so nothing goes stale.
   def build_items(reference)
     zone = ActiveSupport::TimeZone['America/Los_Angeles']
     day = reference.in_time_zone(zone).to_date
 
+    # Mirrors the shape LaraPaper's iCal parser emits: iCal property names,
+    # no all_day flag (all-day events arrive as midnight-to-midnight).
+    base = lambda do |start, finish, summary|
+      {
+        'SUMMARY' => summary, 'STATUS' => 'CONFIRMED',
+        'DTSTART' => start.iso8601, 'DTEND' => finish.iso8601,
+        'DTSTAMP' => reference.iso8601, 'UID' => "#{summary}-uid@example.com",
+        'SEQUENCE' => '0', 'TRANSP' => 'OPAQUE', 'CREATED' => reference.iso8601,
+        'LAST-MODIFIED' => reference.iso8601
+      }
+    end
     timed = lambda do |offset, hour, minute, duration, summary|
       start = zone.local(day.year, day.month, day.day, hour, minute) + offset.days
       finish = start + duration.minutes
-      {
-        'summary' => summary, 'status' => 'confirmed',
-        'start' => { 'dateTime' => start.iso8601 },
-        'end' => { 'dateTime' => finish.iso8601 }
-      }
+      item = base.call(start, finish, summary)
+      item['LOCATION'] = '1 Main St' if offset == 1
+      item['DESCRIPTION'] = "Details for #{summary}" if offset == 2
+      item
     end
     all_day = lambda do |offset, summary|
-      {
-        'summary' => summary, 'status' => 'confirmed',
-        'start' => { 'date' => (day + offset.days).iso8601 },
-        'end' => { 'date' => (day + (offset + 1).days).iso8601 }
-      }
+      base.call(zone.local(day.year, day.month, day.day) + offset.days,
+                zone.local(day.year, day.month, day.day) + (offset + 1).days, summary)
     end
 
     [
@@ -48,22 +56,25 @@ RSpec.describe 'Today: Calendar' do
       timed.call(6, 10, 0, 45, 'Quarterly planning'),
       timed.call(7, 15, 30, 30, 'Coffee with Alex'),
       timed.call(12, 10, 0, 30, 'Weekly retro'),
-      all_day.call(15, 'Passport expires soon'),
-      { 'summary' => 'Cancelled meeting', 'status' => 'cancelled',
-        'start' => { 'dateTime' => (reference + 1.day).iso8601 },
-        'end' => { 'dateTime' => (reference + 1.day + 3600).iso8601 } }
-    ].sort_by { |i| i.dig('start', 'dateTime') || i.dig('start', 'date').to_s }
+      # Newer parsers do emit the flag; keep one to cover that path.
+      all_day.call(15, 'Passport expires soon').merge('all_day' => true),
+      { 'SUMMARY' => 'Cancelled meeting', 'STATUS' => 'CANCELLED',
+        'DTSTART' => (reference + 1.day).iso8601,
+        'DTEND' => (reference + 1.day + 3600).iso8601 }
+    ]
   end
 
+  let(:custom_fields) { { 'ical_url' => MOCK_URL } }
+
   let(:mocks) do
-    { MOCK_URL => { json: { 'kind' => 'calendar#events', 'summary' => 'Primary', 'items' => build_items(reference) } } }
+    { MOCK_URL => { json: { 'ical' => build_items(reference) } } }
   end
 
   # Every view on TRMNL's devices, a failing API and every select option, checked for page errors and leaked values.
   it_behaves_like 'a publishable recipe'
 
   it 'shows today\'s events and the days ahead' do
-    screen = trmnl.render(mocks:, now:)
+    screen = trmnl.render(mocks:, custom_fields:, now:)
 
     expect(screen).to have_text('Team standup')
     expect(screen).to have_text('Dentist appointment')
@@ -71,9 +82,24 @@ RSpec.describe 'Today: Calendar' do
   end
 
   it 'shows the empty state when the calendar has no events' do
-    screen = trmnl.render(mocks: { MOCK_URL => { json: { 'items' => [] } } }, now:)
+    screen = trmnl.render(mocks: { MOCK_URL => { json: { 'ical' => [] } } }, custom_fields:, now:)
 
     expect(screen).to have_text('No events')
     expect(screen).to have_no_problems.and(have_no_leaked_text)
+  end
+
+  it 'merges events from multiple polling URLs' do
+    second = { 'SUMMARY' => 'Holiday feed event', 'STATUS' => 'CONFIRMED',
+               'DTSTART' => (reference + 1.day).iso8601,
+               'DTEND' => (reference + 1.day + 3600).iso8601 }
+    fields = { 'ical_url' => "#{MOCK_URL}\n#{MOCK_URL_2}" }
+    screen = trmnl.render(mocks: {
+      MOCK_URL => { json: { 'ical' => build_items(reference) } },
+      MOCK_URL_2 => { json: { 'ical' => [second] } }
+    }, custom_fields: fields, now:)
+
+    expect(screen).to have_text('Team standup')
+    expect(screen).to have_text('Holiday feed event')
+    expect(screen).to have_no_problems
   end
 end

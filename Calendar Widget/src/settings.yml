@@ -10,18 +10,16 @@ dark_mode: 'no'
 static_data: ''
 polling_verb: get
 framework_version: latest
-polling_url: >-
-  https://www.googleapis.com/calendar/v3/calendars/{{ calendar_id }}/events?timeMin={{ 'now' | date: '%s' | minus: 172800 | date: '%Y-%m-%dT%H:%M:%S%:z' | replace: '+', '%2B' }}&timeMax={{ 'now' | date: '%s' | plus: 3888000 | date: '%Y-%m-%dT%H:%M:%S%:z' | replace: '+', '%2B' }}&singleEvents=true&orderBy=startTime&maxResults=250&fields=items(summary,start,end,status)
-polling_headers: Authorization=Bearer {{ oauth_access_token }}
+polling_url: '{{ ical_url }}'
 name: 'Today: Calendar'
 description: 'Your day, with a view ahead.'
 refresh_interval: 60
 custom_fields:
-  - keyname: calendar_id
-    field_type: string
-    name: Calendar ID
-    description: 'Google Calendar ID to show. "primary" is your main calendar; find others in Google Calendar settings.'
-    default: primary
+  - keyname: ical_url
+    field_type: password
+    name: iCal URL
+    description: 'Secret iCal address from Google Calendar settings (Integrate calendar). Read-only feed, no sign-in needed.'
+    default: ''
   - keyname: light_mode
     field_type: select
     name: Light Mode
@@ -30,7 +28,3 @@ custom_fields:
     options:
       - Dark: dark
       - Light: light
-oauth_enabled: 'true'
-oauth_authorize_url: https://accounts.google.com/o/oauth2/v2/auth
-oauth_token_url: https://oauth2.googleapis.com/token
-oauth_scopes: https://www.googleapis.com/auth/calendar.readonly

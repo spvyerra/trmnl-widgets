@@ -1,5 +1,6 @@
-{% assign today_label = 0 | days_ago: trmnl.user.time_zone_iana | date: '%a, %b %-d' %}
-{% render 'calendar', layout: 'list', light: trmnl.plugin_settings.custom_fields_values.light_mode, tz: trmnl.user.time_zone_iana, events: events %}
+{% if today == nil %}{% assign today = 0 | days_ago: trmnl.user.time_zone_iana | date: '%Y-%m-%d' %}{% endif %}
+{% assign today_label = today | date: '%a, %b %-d' %}
+{% render 'calendar', layout: 'list', light: trmnl.plugin_settings.custom_fields_values.light_mode, today: today, events: events, ical: ical, tz: trmnl.user.time_zone_iana %}
 
 <div class="title_bar">
   <span class="title">Today: Calendar</span>
