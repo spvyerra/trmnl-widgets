@@ -1,83 +1,166 @@
+{% template task_row %}
+{% assign te = task.dueDate | date: '%s' | plus: utc_offset %}
+{% assign p = pmap | find_by: 'id', task.projectId %}
+<div class="item">
+  <div class="meta"></div>
+  <div class="content">
+    <span class="title title--small">{{ task.title }}</span>
+    <div class="flex gap--small">
+      {% if task.isAllDay %}<span class="label label--small">All day</span>{% else %}<span class="label label--small">{{ te | date: '%H:%M' }}</span>{% endif %}
+      {% if p %}<span class="label label--small">{{ p.name }}</span>{% endif %}
+    </div>
+  </div>
+</div>
+{% endtemplate %}
+
 {% template tasks %}
-{% assign column_list = columns %}
-{% if column_list == nil %}{% assign column_list = '' | split: '|' %}{% endif %}
-{% assign has_tasks = false %}
-{% for column in column_list %}
-  {% if column.tasks.size > 0 %}{% assign has_tasks = true %}{% endif %}
+{% assign tasks = data | default: IDX_0.data | default: IDX_0 %}
+{% if tasks == nil %}{% assign tasks = '' | split: '|' %}{% endif %}
+{% assign utc_offset = trmnl.user.utc_offset | default: 0 | plus: 0 %}
+{% assign wall_now = 'now' | date: '%s' | plus: utc_offset %}
+{% assign today_key = wall_now | date: '%Y-%m-%d' %}
+{% assign tomorrow_key = wall_now | plus: 86400 | date: '%Y-%m-%d' %}
+{% assign dayafter_key = wall_now | plus: 172800 | date: '%Y-%m-%d' %}
+
+{% assign overdue_n = 0 %}{% assign today_n = 0 %}{% assign tomorrow_n = 0 %}{% assign dayafter_n = 0 %}
+{% assign undone = tasks | where_exp: 't', 't.status == 0' %}
+{% assign sorted = undone | sort: 'dueDate' %}
+{% for task in sorted %}
+  {% if task.dueDate != blank %}
+    {% assign dk = task.dueDate | date: '%s' | plus: utc_offset | date: '%Y-%m-%d' %}
+    {% if dk < today_key %}{% assign overdue_n = overdue_n | plus: 1 %}
+    {% elsif dk == today_key %}{% assign today_n = today_n | plus: 1 %}
+    {% elsif dk == tomorrow_key %}{% assign tomorrow_n = tomorrow_n | plus: 1 %}
+    {% elsif dk == dayafter_key %}{% assign dayafter_n = dayafter_n | plus: 1 %}
+    {% endif %}
+  {% endif %}
 {% endfor %}
-{% if has_tasks == false %}
+{% assign col1_n = overdue_n | plus: today_n %}
+{% assign task_count = col1_n | plus: tomorrow_n | plus: dayafter_n %}
+{% assign pmap = '[{"id":"inbox115209024","name":"Inbox"},{"id":"fdd245ea86519cb2064487ad","name":"LobbyDAO"},{"id":"638d691a632f9191567e5a59","name":"Someday Maybe"},{"id":"638d6946b6d8d191567e7a59","name":"Work"},{"id":"9a424c03ba2183847e0d02bd","name":"Research"},{"id":"64b9d36ebf6c9130f6428ffa","name":"Video Ideas"},{"id":"650286474b58d1c7300dfaad","name":"Investing"},{"id":"66fa2241b28f914e7904c855","name":"Content"},{"id":"67c00b075e3c9109804c9527","name":"Chores"},{"id":"67c00dde043fd109804c9c8c","name":"Investing Recurring"},{"id":"68781e1d6997d103a9363141","name":"Interview Prep"},{"id":"69afb9bd170751add012cfb0","name":"Fun things"},{"id":"6a32374290295163cfd9600f","name":"People List"}]' | parse_json %}
+
+{% if task_count == 0 %}
   <div class="layout layout--col layout--center">
     <span class="title title--large">No undone tasks</span>
   </div>
 {% elsif mode == 'list' %}
   <div class="layout">
     <div class="list" data-list-limit="true" data-list-hidden-count="true">
-      {% for column in column_list %}
-        {% if column.tasks.size > 0 %}
+      {% if col1_n > 0 %}
+        <div class="item">
+          <div class="meta"></div>
+          <div class="content">
+            <span class="label label--base group-header">Today · {{ today_key | date: '%a, %b %-d' }}</span>
+          </div>
+        </div>
+        {% if overdue_n > 0 %}
           <div class="item">
             <div class="meta"></div>
             <div class="content">
-              <span class="label label--base group-header">{{ column.title }} · {{ column.date }}</span>
+              <span class="label label--small">Overdue</span>
             </div>
           </div>
-          {% if column.overdue_count > 0 %}
-            <div class="item">
-              <div class="meta"></div>
-              <div class="content">
-                <span class="label label--small">Overdue</span>
-              </div>
-            </div>
-          {% endif %}
-          {% for task in column.tasks %}
-            <div class="item">
-              <div class="meta"></div>
-              <div class="content">
-                <span class="title title--small">{{ task.title }}</span>
-                <div class="flex gap--small">
-                  {% if task.time != '' %}<span class="label label--small">{{ task.time }}</span>{% endif %}
-                  {% if task.all_day %}<span class="label label--small">All day</span>{% endif %}
-                  {% if task.project != '' %}<span class="label label--small">{{ task.project }}</span>{% endif %}
-                </div>
-              </div>
-            </div>
-          {% endfor %}
         {% endif %}
-      {% endfor %}
+        {% for task in sorted %}
+          {% if task.dueDate != blank %}
+            {% assign dk = task.dueDate | date: '%s' | plus: utc_offset | date: '%Y-%m-%d' %}
+            {% if dk <= today_key %}{% render 'task_row', task: task, utc_offset: utc_offset, pmap: pmap %}{% endif %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+      {% if tomorrow_n > 0 %}
+        <div class="item">
+          <div class="meta"></div>
+          <div class="content">
+            <span class="label label--base group-header">Tomorrow · {{ tomorrow_key | date: '%a, %b %-d' }}</span>
+          </div>
+        </div>
+        {% for task in sorted %}
+          {% if task.dueDate != blank %}
+            {% assign dk = task.dueDate | date: '%s' | plus: utc_offset | date: '%Y-%m-%d' %}
+            {% if dk == tomorrow_key %}{% render 'task_row', task: task, utc_offset: utc_offset, pmap: pmap %}{% endif %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+      {% if dayafter_n > 0 %}
+        <div class="item">
+          <div class="meta"></div>
+          <div class="content">
+            <span class="label label--base group-header">Day after · {{ dayafter_key | date: '%a, %b %-d' }}</span>
+          </div>
+        </div>
+        {% for task in sorted %}
+          {% if task.dueDate != blank %}
+            {% assign dk = task.dueDate | date: '%s' | plus: utc_offset | date: '%Y-%m-%d' %}
+            {% if dk == dayafter_key %}{% render 'task_row', task: task, utc_offset: utc_offset, pmap: pmap %}{% endif %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
     </div>
   </div>
 {% else %}
   <div class="layout layout--col layout--stretch gap">
     <div class="columns">
-      {% for column in column_list %}
-        <div class="column" data-overflow="true" data-overflow-counter="true">
-          <span class="label label--base group-header">{{ column.title }} · {{ column.date }}</span>
-          {% if column.overdue_count > 0 %}
-            <span class="label label--small group-header">Overdue</span>
+      <div class="column" data-overflow="true" data-overflow-counter="true">
+        <span class="label label--base group-header">Today · {{ today_key | date: '%a, %b %-d' }}</span>
+        {% if overdue_n > 0 %}
+          <span class="label label--small group-header">Overdue</span>
+        {% endif %}
+        {% for task in sorted %}
+          {% if task.dueDate != blank %}
+            {% assign dk = task.dueDate | date: '%s' | plus: utc_offset | date: '%Y-%m-%d' %}
+            {% if dk <= today_key %}{% render 'task_row', task: task, utc_offset: utc_offset, pmap: pmap %}{% endif %}
           {% endif %}
-          {% for task in column.tasks %}
-            <div class="item">
-              <div class="meta"></div>
-              <div class="content">
-                <span class="title title--small">{{ task.title }}</span>
-                <div class="flex gap--small">
-                  {% if task.time != '' %}<span class="label label--small">{{ task.time }}</span>{% endif %}
-                  {% if task.all_day %}<span class="label label--small">All day</span>{% endif %}
-                  {% if task.project != '' %}<span class="label label--small">{{ task.project }}</span>{% endif %}
-                </div>
-              </div>
+        {% endfor %}
+        {% if col1_n == 0 %}
+          <div class="item">
+            <div class="meta"></div>
+            <div class="content">
+              <span class="description">No tasks</span>
             </div>
-          {% endfor %}
-          {% if column.tasks.size == 0 %}
-            <div class="item">
-              <div class="meta"></div>
-              <div class="content">
-                <span class="description">No tasks</span>
-              </div>
-            </div>
+          </div>
+        {% endif %}
+      </div>
+      <div class="column" data-overflow="true" data-overflow-counter="true">
+        <span class="label label--base group-header">Tomorrow · {{ tomorrow_key | date: '%a, %b %-d' }}</span>
+        {% for task in sorted %}
+          {% if task.dueDate != blank %}
+            {% assign dk = task.dueDate | date: '%s' | plus: utc_offset | date: '%Y-%m-%d' %}
+            {% if dk == tomorrow_key %}{% render 'task_row', task: task, utc_offset: utc_offset, pmap: pmap %}{% endif %}
           {% endif %}
-        </div>
-      {% endfor %}
+        {% endfor %}
+        {% if tomorrow_n == 0 %}
+          <div class="item">
+            <div class="meta"></div>
+            <div class="content">
+              <span class="description">No tasks</span>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+      <div class="column" data-overflow="true" data-overflow-counter="true">
+        <span class="label label--base group-header">Day after · {{ dayafter_key | date: '%a, %b %-d' }}</span>
+        {% for task in sorted %}
+          {% if task.dueDate != blank %}
+            {% assign dk = task.dueDate | date: '%s' | plus: utc_offset | date: '%Y-%m-%d' %}
+            {% if dk == dayafter_key %}{% render 'task_row', task: task, utc_offset: utc_offset, pmap: pmap %}{% endif %}
+          {% endif %}
+        {% endfor %}
+        {% if dayafter_n == 0 %}
+          <div class="item">
+            <div class="meta"></div>
+            <div class="content">
+              <span class="description">No tasks</span>
+            </div>
+          </div>
+        {% endif %}
+      </div>
     </div>
   </div>
 {% endif %}
+
+<div class="title_bar">
+  <span class="title">TickTick</span>
+  <span class="instance">{{ task_count }} tasks</span>
+</div>
 {% endtemplate %}

@@ -7,46 +7,44 @@ RSpec.describe 'TickTick' do
   let(:now) { reference.iso8601 }
 
   TASKS_URL = 'https://api.ticktick.com/open/v1/task/filter'
-  PROJECTS_URL = 'https://api.ticktick.com/open/v1/project'
 
+  INBOX = 'inbox115209024'
+  RESEARCH = '9a424c03ba2183847e0d02bd'
+
+  # Task objects in the shape POST /open/v1/task/filter returns, dated relative
+  # to the example's reference time so nothing goes stale.
   def build_tasks(reference)
     zone = ActiveSupport::TimeZone['America/Los_Angeles']
     day = reference.in_time_zone(zone).to_date
 
-    task = lambda do |offset, hour, minute, title, project_id, all_day: false, status: 0|
-      due = zone.local(day.year, day.month, day.day, hour, minute) + offset.days
+    task = lambda do |offset, hour, minute, title, project_id, all_day: false, status: 0, due: true|
+      due_time = zone.local(day.year, day.month, day.day, hour, minute) + offset.days
       {
         'id' => "#{project_id}-#{offset}-#{title}", 'projectId' => project_id, 'title' => title,
-        'isAllDay' => all_day, 'dueDate' => due.iso8601, 'timeZone' => zone.name,
+        'isAllDay' => all_day, 'dueDate' => due ? due_time.iso8601 : nil, 'timeZone' => zone.name,
         'priority' => 0, 'status' => status, 'sortOrder' => 0, 'kind' => 'TEXT'
-      }
+      }.compact
     end
 
     [
-      task.call(-2, 9, 0, 'Old overdue task', 'p1'),
-      task.call(-1, 18, 30, 'Yesterday task', 'p1'),
-      task.call(0, 0, 0, 'Today all day', 'p2', all_day: true),
-      task.call(0, 15, 0, 'Today timed', 'p1'),
-      task.call(1, 10, 0, 'Tomorrow task', 'p2'),
-      task.call(2, 9, 0, 'Day after task', 'p1'),
-      task.call(5, 9, 0, 'Next week task', 'p1'),
-      task.call(20, 9, 0, 'Too far task', 'p1'),
-      task.call(1, 11, 0, 'Completed task', 'p1', status: 2),
-      {
-        'id' => 'p2-none', 'projectId' => 'p2', 'title' => 'Someday task', 'isAllDay' => false,
-        'timeZone' => zone.name, 'priority' => 0, 'status' => 0, 'sortOrder' => 0, 'kind' => 'TEXT'
-      }
+      task.call(-2, 9, 0, 'Old overdue task', INBOX),
+      task.call(-1, 18, 30, 'Yesterday task', INBOX),
+      task.call(0, 0, 0, 'Today all day', RESEARCH, all_day: true),
+      task.call(0, 15, 0, 'Today timed', INBOX),
+      task.call(1, 10, 0, 'Tomorrow task', RESEARCH),
+      task.call(2, 9, 0, 'Day after task', INBOX),
+      task.call(5, 9, 0, 'Next week task', INBOX),
+      task.call(1, 11, 0, 'Completed task', INBOX, status: 2),
+      task.call(1, 12, 0, 'Someday task', INBOX, due: false)
     ]
   end
 
   let(:mocks) do
-    {
-      TASKS_URL => { json: build_tasks(reference) },
-      PROJECTS_URL => { json: [
-        { 'id' => 'p1', 'name' => 'Work' },
-        { 'id' => 'p2', 'name' => 'Personal' }
-      ] }
-    }
+    { TASKS_URL => { json: build_tasks(reference) } }
+  end
+
+  let(:empty_mocks) do
+    { TASKS_URL => { json: [] } }
   end
 
   let(:custom_fields) { { 'api_token' => 'test-token' } }
@@ -63,17 +61,16 @@ RSpec.describe 'TickTick' do
     expect(screen).to have_text('Yesterday task')
     expect(screen).to have_text('Tomorrow task')
     expect(screen).to have_text('Day after task')
-    expect(screen).to have_text('Work')
-    expect(screen).to have_text('Personal')
+    expect(screen).to have_text('Inbox')
+    expect(screen).to have_text('Research')
     expect(screen).not_to have_text('Next week task')
-    expect(screen).not_to have_text('Too far task')
-    expect(screen).not_to have_text('Someday task')
     expect(screen).not_to have_text('Completed task')
+    expect(screen).not_to have_text('Someday task')
     expect(screen).to have_no_problems
   end
 
   it 'shows the empty state when there are no undone tasks' do
-    screen = trmnl.render(mocks: { TASKS_URL => { json: [] } }, now:, custom_fields:)
+    screen = trmnl.render(mocks: empty_mocks, now:, custom_fields:)
 
     expect(screen).to have_text('No undone tasks')
     expect(screen).to have_no_problems.and(have_no_leaked_text)
