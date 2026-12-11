@@ -11,7 +11,7 @@ allowed-tools:
 
 Import a widget from this repo into the LaraPaper server and confirm its views render.
 
-The argument is the widget folder name under the repo root (for example `TickTick` or `Calendar Widget`).
+The argument is the widget folder name under the repo root (for example `ticktick` or `today-calendar`).
 Widget and view mean the same thing here: one folder is one widget, and its `src/` directory holds all Liquid views plus `settings.yml` and `transform.js`.
 
 ## Config
@@ -52,7 +52,7 @@ zip -r "/tmp/larapaper-<slug>.zip" src -x '*__pycache__*'
 ```
 
 Never zip the widget root.
-`TickTick/.env` and `Calendar Widget/.env` contain OAuth secrets that must not leave this machine, and LaraPaper only needs the `src/` tree anyway (`src/settings.yml` at the zip root is the layout its importer expects).
+`ticktick/.env` and `today-calendar/.env` contain OAuth secrets that must not leave this machine, and LaraPaper only needs the `src/` tree anyway (`src/settings.yml` at the zip root is the layout its importer expects).
 
 ### 3. Import into LaraPaper
 
