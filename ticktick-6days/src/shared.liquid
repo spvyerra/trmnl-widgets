@@ -1,0 +1,89 @@
+<style>
+  .week__row {
+    flex: 1;
+    min-height: 0;
+  }
+</style>
+
+{% template task_item %}
+<div class="item">
+  <div class="meta"></div>
+  <div class="content">
+    <span class="title title--small">{{ task.title }}</span>
+    <div class="flex gap--small">
+      <span class="label label--small">{{ task.time_label }}</span>
+    </div>
+  </div>
+</div>
+{% endtemplate %}
+
+{% template day_cell %}
+<div class="column" data-overflow="true" data-overflow-counter="true">
+  <span class="label label--base group-header">{{ day.label }} &middot; {{ day.count }}</span>
+  {% if day.count == 0 %}
+    <div class="item">
+      <div class="meta"></div>
+      <div class="content">
+        <span class="description">No tasks</span>
+      </div>
+    </div>
+  {% else %}
+    {% for task in day.tasks %}{% render 'task_item', task: task %}{% endfor %}
+  {% endif %}
+</div>
+{% endtemplate %}
+
+{% template agenda %}
+{% if config_error %}
+  <div class="layout layout--col layout--center">
+    <span class="title title--large">Add TickTick API token</span>
+    <span class="description">Set it in the plugin's custom fields.</span>
+  </div>
+{% elsif tasks_error %}
+  <div class="layout layout--col layout--center">
+    <span class="title title--large">Tasks unavailable</span>
+  </div>
+{% elsif total_count == 0 %}
+  <div class="layout layout--col layout--center">
+    <span class="title title--large">No tasks in the next 6 days</span>
+  </div>
+{% else %}
+  <div class="layout">
+    <div class="list" data-list-limit="true" data-list-hidden-count="true">
+      {% for day in days %}
+        {% if day.count > 0 %}
+          <div class="item">
+            <div class="meta"></div>
+            <div class="content">
+              <span class="label label--base group-header">{{ day.label }} &middot; {{ day.count }}</span>
+            </div>
+          </div>
+          {% for task in day.tasks %}{% render 'task_item', task: task %}{% endfor %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endtemplate %}
+
+{% template day_grid %}
+{% if config_error %}
+  <div class="layout layout--col layout--center">
+    <span class="title title--large">Add TickTick API token</span>
+    <span class="description">Set it in the plugin's custom fields.</span>
+  </div>
+{% elsif tasks_error %}
+  <div class="layout layout--col layout--center">
+    <span class="title title--large">Tasks unavailable</span>
+  </div>
+{% else %}
+  <div class="layout layout--col layout--stretch gap">
+    <div class="columns week__row">
+      {% for day in days %}
+        {% render 'day_cell', day: day %}
+        {% if forloop.index == 3 %}</div><div class="columns week__row">{% endif %}
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endtemplate %}
