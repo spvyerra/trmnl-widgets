@@ -1,0 +1,11 @@
+---
+watch:
+- ".trmnlp.yml"
+- src
+time_zone: America/Los_Angeles
+custom_fields:
+  api_token: "{{ env.TICKTICK_API_TOKEN }}"
+variables:
+  trmnl: {}
+ignored_lint_rules:
+- author_contact_method
