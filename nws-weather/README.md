@@ -4,12 +4,12 @@ A TRMNL widget showing the current US weather forecast from the [National Weathe
 
 ## What it shows
 
-- **Current conditions**: temperature, condition, wind, and humidity from the nearest ASOS station observation (falls back to the hourly forecast when no station reports a temperature).
-- **Next 12 hours**: hourly temperature, condition, and precipitation chance.
-- **Tomorrow**: high/low temperature and day/night conditions.
+- **Current conditions**: temperature, condition icon, wind, and humidity from the nearest ASOS station observation (falls back to the hourly forecast when no station reports a temperature).
+- **Next 12 hours**: an hourly timeline with a weather icon, temperature, and precipitation chance per hour; the current hour is marked.
+- **Tomorrow**: high/low temperature, condition icon, and day/night conditions.
 - Location name resolved from your coordinates via NWS `relativeLocation`.
 
-All four screen layouts are supported: `full` shows everything, and the smaller layouts show a compact current-conditions card.
+All four screen layouts are supported: `full` shows the current conditions, tomorrow, and the hourly timeline; the smaller layouts show a compact current-conditions card with an icon.
 
 ## Setup
 

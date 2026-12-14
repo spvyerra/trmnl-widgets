@@ -3,7 +3,10 @@
 // the discovered-URL fetches itself (TRMNL Serverless includes network access).
 // run(input) receives the /points response at the top level plus the trmnl
 // namespace. Output keys consumed by full.liquid: location, current, hourly,
-// tomorrow, updated_at, error.
+// tomorrow, updated_at, error. current/hourly/tomorrow entries carry an
+// `icon` key (sun, partly, cloud, rain, snow, storm, fog, wind) for the SVG
+// set in shared.liquid, and hourly entries flag the in-progress hour with
+// `now: true`.
 
 var HEADERS = {
   'User-Agent': 'trmnl-widgets nws-weather',
@@ -82,6 +85,21 @@ function conditionOf(period) {
   return period.shortForecast || '';
 }
 
+// NWS shortForecast is free text; match keywords, most specific first.
+// Falls back to 'cloud' for anything unrecognized.
+function iconKey(condition) {
+  var c = String(condition || '').toLowerCase();
+  if (/thunder|t-storm|storm/.test(c)) return 'storm';
+  if (/snow|sleet|flurr|blizzard|ice/.test(c)) return 'snow';
+  if (/rain|shower|drizzle/.test(c)) return 'rain';
+  if (/fog|haze|smoke/.test(c)) return 'fog';
+  if (/wind|breez/.test(c)) return 'wind';
+  if (/partly|partly cloudy/.test(c)) return 'partly';
+  if (/cloud|overcast/.test(c)) return 'cloud';
+  if (/sun|clear|fair/.test(c)) return 'sun';
+  return 'cloud';
+}
+
 function precipOf(period) {
   var v = period.probabilityOfPrecipitation;
   return v && typeof v.value === 'number' ? v.value : null;
@@ -146,22 +164,32 @@ async function run(input) {
   for (var i = 0; i < hourlyPeriods.length && hourly.length < 12; i++) {
     var hp = hourlyPeriods[i];
     var start = hp.startTime ? new Date(hp.startTime).getTime() : NaN;
-    if (isNaN(start) || start < now - 30 * 60 * 1000) continue;
+    var end = hp.endTime ? new Date(hp.endTime).getTime() : NaN;
+    // Keep the in-progress period (end still ahead); otherwise skip periods
+    // that ended more than 30 minutes ago.
+    var stale = !isNaN(end) ? end <= now : start < now - 30 * 60 * 1000;
+    if (isNaN(start) || stale) continue;
+    var cond = conditionOf(hp);
     hourly.push({
       time: hourLabel(hp.startTime, tz),
       temp_f: tempOf(hp),
-      condition: conditionOf(hp),
-      precip: precipOf(hp)
+      condition: cond,
+      icon: iconKey(cond),
+      precip: precipOf(hp),
+      now: !isNaN(start) && !isNaN(end) && start <= now && now < end
     });
   }
   if (hourly.length === 0) {
     for (var k = 0; k < hourlyPeriods.length && k < 12; k++) {
       var fp = hourlyPeriods[k];
+      var fcond = conditionOf(fp);
       hourly.push({
         time: hourLabel(fp.startTime, tz),
         temp_f: tempOf(fp),
-        condition: conditionOf(fp),
-        precip: precipOf(fp)
+        condition: fcond,
+        icon: iconKey(fcond),
+        precip: precipOf(fp),
+        now: false
       });
     }
   }
@@ -179,7 +207,8 @@ async function run(input) {
     high_f: dayP ? tempOf(dayP) : null,
     low_f: nightP ? tempOf(nightP) : null,
     day_condition: dayP ? conditionOf(dayP) : '',
-    night_condition: nightP ? conditionOf(nightP) : ''
+    night_condition: nightP ? conditionOf(nightP) : '',
+    icon: iconKey(dayP ? conditionOf(dayP) : (nightP ? conditionOf(nightP) : ''))
   } : null;
 
   // Current conditions: latest station observation, else the hourly period
@@ -195,10 +224,12 @@ async function run(input) {
     }
     current = obs;
     current.source = 'obs';
+    current.icon = iconKey(obs.condition);
   } else if (hourly.length > 0) {
     current = {
       temp_f: hourly[0].temp_f,
       condition: hourly[0].condition,
+      icon: hourly[0].icon,
       wind_mph: null,
       humidity: null,
       observed_at: hourlyPeriods[0] && hourlyPeriods[0].startTime,
