@@ -10,21 +10,24 @@ dark_mode: 'no'
 static_data: ''
 polling_verb: get
 framework_version: latest
-polling_url: '{{ ical_url }}'
+polling_url: |
+  {% assign urls = ical_url | split: ',' %}
+  {% for url in urls %}{% assign u = url | strip %}{% if u != '' %}{{ u }}
+  {% endif %}{% endfor %}
 name: 'Today: Calendar'
 description: 'Your day, with a view ahead.'
 refresh_interval: 60
 custom_fields:
   - keyname: ical_url
-    field_type: password
-    name: iCal URL
-    description: 'Secret iCal address from Google Calendar settings (Integrate calendar). Read-only feed, no sign-in needed.'
+    field_type: text
+    name: iCal URLs
+    description: 'Secret iCal addresses from Google Calendar settings (Integrate calendar). Add one address per line to merge calendars; events are labeled Calendar 1, Calendar 2, etc. Read-only feeds, no sign-in needed.'
     default: ''
   - keyname: light_mode
     field_type: select
-    name: Light Mode
-    description: Use a white calendar instead of the default dark view.
-    default: dark
+    name: Theme
+    description: 'Light (default) or dark calendar.'
+    default: light
     options:
-      - Dark: dark
       - Light: light
+      - Dark: dark

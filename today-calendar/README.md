@@ -4,7 +4,7 @@ A [TRMNL](https://trmnl.com) plugin that shows today and the days ahead from any
 
 ![Today: Calendar full view](screenshot.png)
 
-Full screen shows a multi-day grid with a sidebar (today's events, mini month); the smaller layouts show a chronological list or a compact grid. Dark and light calendar themes are both supported.
+Full screen shows a multi-day grid with a sidebar (today's events, mini month); the smaller layouts show a chronological list or a compact grid. The light theme is the default, with a dark option.
 
 ## Setup
 
@@ -14,8 +14,8 @@ This is a [trmnlp](https://github.com/usetrmnl/trmnlp) plugin - everything lives
    - Google Calendar: Settings -> your calendar -> "Integrate calendar" -> copy the "Secret address in iCal format".
    - Other providers expose a similar read-only iCal feed URL.
 2. Add the plugin to TRMNL (or your self-hosted server) and fill in the custom fields:
-   - **iCal URL** - the feed URL. Paste multiple URLs separated by newlines to merge several calendars.
-   - **Light Mode** - `Dark` (default) or `Light`.
+   - **iCal URLs** - the feed URLs. Add one address per line to merge several calendars; events are labeled `Calendar 1`, `Calendar 2`, etc. in that order.
+   - **Theme** - `Light` (default) or `Dark`.
 
 That's it. No account, no API key - the feed URL itself is the credential, so keep it private.
 
