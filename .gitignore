@@ -7,3 +7,5 @@ report/
 # local OAuth credentials for trmnlp serve
 .env
 node_modules/__pycache__/
+
+node_modules

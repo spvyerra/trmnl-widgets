@@ -121,6 +121,10 @@ Then:
 Tooling note: `bin/trmnlp` prefers a `trmnlp` on PATH and otherwise runs the `trmnl/trmnlp` Docker image, so it needs a running Docker daemon.
 If Docker is down but the `trmnl_preview` gem is installed, call its binary directly - locate it with `gem contents trmnl_preview | grep 'bin/trmnlp$'`.
 
+**Stop here and wait for the user.**
+Ask them to confirm the `trmnlp serve` rendering shows the correct layout and information for each supported view.
+Do not continue to step 6 until they approve; incorporate any changes they request and re-verify first.
+
 ## Step 6 - Verify with larapaper
 
 Invoke the `larapaper` skill with the widget folder name, from inside the worktree.
