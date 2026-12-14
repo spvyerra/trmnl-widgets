@@ -1,0 +1,6 @@
+{% render 'weather_compact', location: location, current: current, tomorrow: tomorrow %}
+
+<div class="title_bar">
+  <span class="title">NWS Weather</span>
+  <span class="instance">{{ location | default: 'US Forecast' }}</span>
+</div>
