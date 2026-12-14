@@ -1,0 +1,10 @@
+---
+watch:
+  - ".trmnlp.yml"
+  - src
+time_zone: America/Los_Angeles
+custom_fields:
+  lat_lon: "37.7749,-122.4194"
+variables: {}
+ignored_lint_rules:
+- author_contact_method

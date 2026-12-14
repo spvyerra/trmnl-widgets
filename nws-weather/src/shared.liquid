@@ -1,0 +1,171 @@
+<style>
+  .wx {
+    display: flex;
+    gap: 16px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .wx__now {
+    flex: 0 0 32%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .wx__loc {
+    color: var(--color-gray-50, #888);
+    font-size: 0.8125rem;
+  }
+
+  .wx__temp {
+    font-size: 4rem;
+    line-height: 1.05;
+    font-weight: bold;
+  }
+
+  .wx__cond {
+    font-size: 1.125rem;
+  }
+
+  .wx__meta {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    color: var(--color-gray-50, #888);
+    font-size: 0.8125rem;
+  }
+
+  .wx__side {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .wx__head {
+    color: var(--color-gray-50, #888);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .wx__hours {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .wx__hour {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 2px 0;
+    border-bottom: 1px solid var(--color-gray-90, #222);
+  }
+
+  .wx__hour:last-child { border-bottom: none; }
+
+  .wx__hour .t { flex: 0 0 64px; }
+  .wx__hour .tp { flex: 0 0 40px; font-weight: bold; }
+  .wx__hour .c { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wx__hour .p { flex: 0 0 40px; text-align: right; color: var(--color-gray-50, #888); }
+
+  .wx__tomorrow {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 2px solid var(--color-gray-90, #222);
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .wx__tomorrow .lbl { color: var(--color-gray-50, #888); font-size: 0.8125rem; }
+  .wx__tomorrow .hi { font-weight: bold; }
+  .wx__tomorrow .lo { color: var(--color-gray-50, #888); }
+  .wx__tomorrow .conds { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-gray-50, #888); }
+
+  .wx__empty {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wx--compact {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 2px;
+  }
+
+  .wx--compact .wx__temp { font-size: 3rem; }
+  .wx--compact .wx__meta { align-items: center; margin-top: 6px; }
+</style>
+
+{% template weather %}
+{% if current %}
+  <div class="wx">
+    <div class="wx__now">
+      <span class="wx__loc label label--small">{{ location }}</span>
+      <span class="wx__temp title title--large">{{ current.temp_f }}&deg;</span>
+      <span class="wx__cond title title--small">{{ current.condition }}</span>
+      <div class="wx__meta">
+        {% if current.wind_mph %}<span class="label label--small">Wind {{ current.wind_mph }} mph</span>{% endif %}
+        {% if current.humidity %}<span class="label label--small">Humidity {{ current.humidity }}%</span>{% endif %}
+        {% if updated_label %}<span class="label label--small">Updated {{ updated_label }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="wx__side">
+      <div class="wx__head">Next 12 hours</div>
+      <div class="wx__hours">
+        {% for h in hourly %}
+          <div class="wx__hour">
+            <span class="t label label--small">{{ h.time }}</span>
+            <span class="tp">{{ h.temp_f }}&deg;</span>
+            <span class="c label label--small">{{ h.condition }}</span>
+            {% if h.precip > 0 %}<span class="p label label--small">{{ h.precip }}%</span>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      {% if tomorrow %}
+        <div class="wx__tomorrow">
+          <span class="lbl label label--small">Tomorrow</span>
+          <span class="hi title title--small">{{ tomorrow.high_f }}&deg;</span>
+          <span class="lo title title--small">{{ tomorrow.low_f }}&deg;</span>
+          <span class="conds label label--small">{{ tomorrow.day_condition }} / {{ tomorrow.night_condition }}</span>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% else %}
+  <div class="layout layout--col layout--center wx__empty">
+    <span class="title title--large">Weather unavailable</span>
+    <span class="description">Check the location (US only)</span>
+  </div>
+{% endif %}
+{% endtemplate %}
+
+{% template weather_compact %}
+{% if current %}
+  <div class="wx wx--compact">
+    <span class="wx__loc label label--small">{{ location }}</span>
+    <span class="wx__temp title title--large">{{ current.temp_f }}&deg;</span>
+    <span class="wx__cond title title--small">{{ current.condition }}</span>
+    <div class="wx__meta">
+      {% if current.wind_mph %}<span class="label label--small">Wind {{ current.wind_mph }} mph</span>{% endif %}
+      {% if tomorrow %}<span class="label label--small">Tomorrow {{ tomorrow.high_f }}&deg; / {{ tomorrow.low_f }}&deg;</span>{% endif %}
+    </div>
+  </div>
+{% else %}
+  <div class="layout layout--col layout--center wx__empty">
+    <span class="title title--small">Weather unavailable</span>
+  </div>
+{% endif %}
+{% endtemplate %}
