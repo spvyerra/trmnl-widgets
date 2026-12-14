@@ -1,0 +1,161 @@
+<style>
+  .tt-columns { align-items: stretch; }
+  .tt-columns .column { justify-content: flex-start; }
+  .tt-half { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+</style>
+
+{% template task_item %}
+<div class="item">
+  <div class="meta"></div>
+  <div class="content">
+    <span class="title title--small">{{ task.title }}</span>
+    <div class="flex gap--small">
+      {% if task.date_label != blank %}<span class="label label--small">{{ task.date_label }}</span>{% endif %}
+      {% if task.time_label != blank %}<span class="label label--small">{{ task.time_label }}</span>{% endif %}
+      {% if task.project != blank %}<span class="label label--small">{{ task.project }}</span>{% endif %}
+    </div>
+  </div>
+</div>
+{% endtemplate %}
+
+{% template habit_item %}
+<div class="item">
+  <div class="meta"></div>
+  <div class="content">
+    <span class="title title--small">{{ habit.name }}</span>
+    {% if habit.detail != blank %}<span class="label label--small">{{ habit.detail }}</span>{% endif %}
+  </div>
+</div>
+{% endtemplate %}
+
+{% template section_header %}
+<div class="item">
+  <div class="meta"></div>
+  <div class="content">
+    <span class="label label--base group-header">{{ title }}{% if count != nil %} &middot; {{ count }}{% endif %}</span>
+  </div>
+</div>
+{% endtemplate %}
+
+{% template empty_item %}
+<div class="item">
+  <div class="meta"></div>
+  <div class="content">
+    <span class="description">{{ text }}</span>
+  </div>
+</div>
+{% endtemplate %}
+
+{% template error_item %}
+<div class="item">
+  <div class="meta"></div>
+  <div class="content">
+    <span class="description">{{ text }}</span>
+  </div>
+</div>
+{% endtemplate %}
+
+{% template tasks_column %}
+{% if tasks_error %}
+  {% render 'error_item', text: 'Tasks unavailable' %}
+{% else %}
+  {% if show_overdue %}
+    {% render 'section_header', title: 'Overdue', count: overdue_count %}
+    {% if overdue_count > 0 %}
+      {% for task in overdue_tasks %}{% render 'task_item', task: task %}{% endfor %}
+    {% else %}
+      {% render 'empty_item', text: 'No overdue tasks' %}
+    {% endif %}
+  {% endif %}
+  {% render 'section_header', title: 'Today', count: today_count %}
+  {% if today_count > 0 %}
+    {% for task in today_tasks %}{% render 'task_item', task: task %}{% endfor %}
+  {% else %}
+    {% render 'empty_item', text: 'No tasks today' %}
+  {% endif %}
+{% endif %}
+{% endtemplate %}
+
+{% template habits_column %}
+{% if habits_error %}
+  {% render 'error_item', text: 'Habits unavailable' %}
+{% else %}
+  {% render 'section_header', title: 'Habits left', count: habits_left_count %}
+  {% if habits_left_count > 0 %}
+    {% for habit in habits_pending %}{% render 'habit_item', habit: habit %}{% endfor %}
+  {% else %}
+    {% render 'empty_item', text: 'No habits left' %}
+  {% endif %}
+  {% if habits_done_count > 0 %}
+    {% render 'section_header', title: 'Habits done', count: habits_done_count %}
+    {% for habit in habits_done %}{% render 'habit_item', habit: habit %}{% endfor %}
+  {% endif %}
+{% endif %}
+{% endtemplate %}
+
+{% template dashboard %}
+{% if config_error %}
+  <div class="layout layout--col layout--center">
+    <span class="title title--large">Add TickTick API token</span>
+    <span class="description">Set it in the plugin's custom fields.</span>
+  </div>
+{% elsif mode == 'columns' %}
+  <div class="layout layout--col layout--stretch">
+    <div class="columns tt-columns">
+      <div class="column" data-overflow="true" data-overflow-counter="true">
+        {% if tasks_error %}
+          {% render 'error_item', text: 'Tasks unavailable' %}
+        {% else %}
+          {% render 'section_header', title: 'Overdue', count: overdue_count %}
+          {% if overdue_count > 0 %}
+            {% for task in overdue_tasks %}{% render 'task_item', task: task %}{% endfor %}
+          {% else %}
+            {% render 'empty_item', text: 'No overdue tasks' %}
+          {% endif %}
+        {% endif %}
+      </div>
+      <div class="column">
+        <div class="tt-half" data-overflow="true" data-overflow-counter="true">
+          {% if tasks_error %}
+            {% render 'error_item', text: 'Tasks unavailable' %}
+          {% else %}
+            {% render 'section_header', title: 'Today', count: today_count %}
+            {% if today_count > 0 %}
+              {% for task in today_tasks %}{% render 'task_item', task: task %}{% endfor %}
+            {% else %}
+              {% render 'empty_item', text: 'No tasks today' %}
+            {% endif %}
+          {% endif %}
+        </div>
+        <div class="tt-half" data-overflow="true" data-overflow-counter="true">
+          {% render 'habits_column', habits_error: habits_error, habits_pending: habits_pending, habits_left_count: habits_left_count, habits_done: habits_done, habits_done_count: habits_done_count %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% elsif mode == 'split' %}
+  <div class="layout layout--col layout--stretch">
+    <div class="columns tt-columns">
+      <div class="column" data-overflow="true" data-overflow-counter="true">
+        {% render 'tasks_column', tasks_error: tasks_error, show_overdue: true, overdue_tasks: overdue_tasks, overdue_count: overdue_count, today_tasks: today_tasks, today_count: today_count %}
+      </div>
+      <div class="column" data-overflow="true" data-overflow-counter="true">
+        {% render 'habits_column', habits_error: habits_error, habits_pending: habits_pending, habits_left_count: habits_left_count, habits_done: habits_done, habits_done_count: habits_done_count %}
+      </div>
+    </div>
+  </div>
+{% elsif mode == 'quad' %}
+  <div class="layout layout--col layout--center">
+    <span class="title title--large">{{ overdue_count | plus: today_count }} tasks</span>
+    <span class="label label--small">{{ overdue_count }} overdue &middot; {{ today_count }} today</span>
+    <span class="label label--small">{{ habits_left_count }} habits left &middot; {{ habits_done_count }} done</span>
+  </div>
+{% else %}
+  <div class="layout layout--col layout--stretch">
+    <div class="list" data-list-limit="true" data-list-hidden-count="true">
+      {% render 'tasks_column', tasks_error: tasks_error, show_overdue: true, overdue_tasks: overdue_tasks, overdue_count: overdue_count, today_tasks: today_tasks, today_count: today_count %}
+      {% render 'habits_column', habits_error: habits_error, habits_pending: habits_pending, habits_left_count: habits_left_count, habits_done: habits_done, habits_done_count: habits_done_count %}
+    </div>
+  </div>
+{% endif %}
+{% endtemplate %}

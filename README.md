@@ -8,6 +8,7 @@ Each top-level folder is an independent plugin project (`.trmnlp.yml` + `src/`).
 |---|---|
 | [today-calendar](today-calendar/) | Today and the days ahead from any iCal feed (Google Calendar etc.). Multiple feeds, dark/light theme, all four screen layouts. |
 | [ticktick](ticktick/) | Undone TickTick tasks grouped into today / tomorrow / day-after columns. Work in progress - needs its project-name map generalized before it is shareable. |
+| [ticktick-today](ticktick-today/) | Today's undone and overdue TickTick tasks plus today's habit check-ins. |
 
 ## Develop
 

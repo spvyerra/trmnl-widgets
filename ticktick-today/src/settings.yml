@@ -1,0 +1,20 @@
+---
+strategy: polling
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: latest
+polling_url: |
+  https://api.ticktick.com/open/v1/project
+  https://api.ticktick.com/open/v1/habit
+polling_headers: |
+  Authorization=Bearer {{ api_token }}
+name: TickTick Today
+description: Today's tasks, overdue, habits.
+refresh_interval: 15
+custom_fields:
+  - keyname: api_token
+    field_type: password
+    name: TickTick API token
+    description: 'Personal API token from TickTick Settings > Account > API Token.'
