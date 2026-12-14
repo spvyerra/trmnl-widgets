@@ -114,4 +114,13 @@ RSpec.describe 'NWS Weather' do
     expect(result.data['tomorrow']['high_f']).to eq(61)
     expect(result.data['tomorrow']['low_f']).to eq(48)
   end
+
+  it 'maps conditions to icon keys and flags the current hour' do
+    result = trmnl.transform(mocks:, custom_fields:, now:)
+
+    expect(result.data['current']['icon']).to eq('sun')
+    expect(result.data['tomorrow']['icon']).to eq('sun')
+    expect(result.data['hourly'].map { |h| h['icon'] }).to include('rain')
+    expect(result.data['hourly'].count { |h| h['now'] }).to eq(1)
+  end
 end
