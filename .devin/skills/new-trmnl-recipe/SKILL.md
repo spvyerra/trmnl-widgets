@@ -129,8 +129,11 @@ Inspect the screenshot and printed iframe text yourself - check the layout match
 
 ## Step 7 - Finish
 
+Update every README the widget touches:
+
 - Add a row for the widget to the table in the repo-root `README.md`.
-- Write the widget's `README.md`: what it shows, required custom fields/secrets, and setup steps for end users.
+- Write the widget's own `README.md`: what it shows, required custom fields/secrets, and setup steps for end users.
+- `grep -rl` the repo for READMEs that catalog widgets or name sibling widgets (docs, skills, examples) and update any that should list the new one.
 - Optionally save a `screenshot.png` from the trmnlp or larapaper output.
 
 ## Step 8 - Commit and open a PR
