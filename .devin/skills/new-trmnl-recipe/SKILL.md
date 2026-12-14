@@ -31,6 +31,7 @@ Pin down what the widget displays and where the data comes from:
   Local dev values live in `<widget>/.env` (gitignored) and reach trmnlp through `.trmnlp.yml` `custom_fields` entries like `api_token: "{{ env.TICKTICK_API_TOKEN }}"`.
   End users configure them through `custom_fields` declared in `src/settings.yml`; interpolate them in polling config as `{{ keyname }}` and in markup as `trmnl.plugin_settings.custom_fields_values.keyname`.
 - Choose the `strategy` in `src/settings.yml`: `polling` (the default and what both existing widgets use), `webhook`, `plugin_merge`, `static`, `async_polling`, or `none`.
+- `polling_url` accepts multiple URLs, one per line, each surfaced to Liquid as `IDX_0`, `IDX_1`, ... - prefer splitting data across several polling URLs over making extra API calls inside `transform.js`, which only gets the polled responses and runs under serverless time/memory limits.
 - Decide whether a transform is needed (`src/transform.js` exporting `run(input)`, enabled by default) to reshape the raw payload into Liquid-friendly keys.
 - List the `custom_fields` to declare: `keyname`, `field_type` (`string`, `password`, `url`, `text`, `number`, `select`, `boolean`, `time_zone`, `author_bio`, ...), `name`, `description`, and `default`/`options`/`optional` as needed.
 
