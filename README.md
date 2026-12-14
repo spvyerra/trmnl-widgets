@@ -9,6 +9,7 @@ Each top-level folder is an independent plugin project (`.trmnlp.yml` + `src/`).
 | [today-calendar](today-calendar/) | Today and the days ahead from any iCal feed (Google Calendar etc.). Multiple feeds, dark/light theme, all four screen layouts. |
 | [ticktick](ticktick/) | Undone TickTick tasks grouped into today / tomorrow / day-after columns. Work in progress - needs its project-name map generalized before it is shareable. |
 | [ticktick-6days](ticktick-6days/) | Undone TickTick tasks for the next 6 days in a 3x2 day grid (full view), agenda list in the smaller layouts. |
+| [nws-weather](nws-weather/) | US weather from api.weather.gov: current conditions, next 12 hours, and tomorrow's high/low for any lat/lon. |
 
 ## Develop
 

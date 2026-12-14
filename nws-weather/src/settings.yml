@@ -1,0 +1,19 @@
+---
+strategy: polling
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: latest
+polling_url: 'https://api.weather.gov/points/{{ lat_lon | split: '','' | first | strip }},{{ lat_lon | split: '','' | last | strip }}'
+polling_headers: |
+  User-Agent=trmnl-widgets nws-weather
+  Accept=application/geo+json
+name: 'NWS Weather'
+description: 'US forecast: now, 12h, tomorrow.'
+refresh_interval: 30
+custom_fields:
+  - keyname: lat_lon
+    field_type: lat_lon
+    name: Location
+    description: 'Search for a US city or enter coordinates (e.g. 37.7749,-122.4194). api.weather.gov covers the US and territories only.'
