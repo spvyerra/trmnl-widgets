@@ -4,19 +4,32 @@
 var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December'];
 
-// One polling URL yields `ical`; several yield `IDX_n.ical`.
-function collectEvents(input) {
-  var events = [];
-  function add(value) {
-    if (Array.isArray(value)) events = events.concat(value);
+// One polling URL yields `ical`; several yield `IDX_n.ical`. Feed indexes stay
+// positional so labels do not shift when one calendar has no events.
+function collectFeeds(input) {
+  var feeds = [];
+  var feedCount = 0;
+  function add(items, index) {
+    if (Array.isArray(items) && items.length > 0) feeds.push({ index: index, items: items });
   }
-  add(input.ical);
+  if (Array.isArray(input.ical)) {
+    add(input.ical, 0);
+    feedCount = 1;
+  }
+  var indexes = [];
   for (var key in input) {
     if (key.indexOf('IDX_') !== 0) continue;
-    var node = input[key];
-    if (node && typeof node === 'object') add(node.ical);
+    var index = Number(key.slice(4));
+    if (isNaN(index)) continue;
+    indexes.push(index);
+    feedCount = Math.max(feedCount, index + 1);
   }
-  return events;
+  indexes.sort(function (a, b) { return a - b; });
+  for (var i = 0; i < indexes.length; i++) {
+    var node = input['IDX_' + indexes[i]];
+    if (node && typeof node === 'object') add(node.ical, indexes[i]);
+  }
+  return { feeds: feeds, feedCount: feedCount };
 }
 
 function run(input) {
@@ -24,40 +37,46 @@ function run(input) {
   var tz = ((trmnl.user || {}).time_zone_iana) || 'UTC';
 
   var events = [];
-  var ical = collectEvents(input);
-  for (var i = 0; i < ical.length; i++) {
-    var item = ical[i] || {};
-    if (String(item.STATUS || '').toUpperCase() === 'CANCELLED') continue;
-    var summary = item.SUMMARY || '(No title)';
-    var startRaw = item.DTSTART || '';
-    var endRaw = item.DTEND || '';
+  var collected = collectFeeds(input);
+  var showCalendar = collected.feedCount > 1;
+  for (var f = 0; f < collected.feeds.length; f++) {
+    var feed = collected.feeds[f];
+    for (var i = 0; i < feed.items.length; i++) {
+      var item = feed.items[i] || {};
+      if (String(item.STATUS || '').toUpperCase() === 'CANCELLED') continue;
+      var summary = item.SUMMARY || '(No title)';
+      var startRaw = item.DTSTART || '';
+      var endRaw = item.DTEND || '';
+      var event;
 
-    // Older iCal parsers omit all_day; those events arrive as midnight-to-midnight.
-    if (item.all_day === true || item.all_day === 'true' || looksAllDay(startRaw, endRaw)) {
-      var day = String(startRaw).slice(0, 10);
-      events.push({
-        summary: summary, start: '', start_full: day, date_time: day,
-        end: '', end_full: String(endRaw).slice(0, 10) || day,
-        all_day: true, status: 'confirmed'
-      });
-      continue;
+      // Older iCal parsers omit all_day; those events arrive as midnight-to-midnight.
+      if (item.all_day === true || item.all_day === 'true' || looksAllDay(startRaw, endRaw)) {
+        var day = String(startRaw).slice(0, 10);
+        event = {
+          summary: summary, start: '', start_full: day, date_time: day,
+          end: '', end_full: String(endRaw).slice(0, 10) || day,
+          all_day: true, status: 'confirmed'
+        };
+      } else {
+        var sDate = new Date(startRaw);
+        if (isNaN(sDate.getTime())) continue;
+        var s = localParts(sDate, tz);
+        var eDate = endRaw ? new Date(endRaw) : sDate;
+        var e = !isNaN(eDate.getTime()) ? localParts(eDate, tz) : s;
+        event = {
+          summary: summary,
+          start: s.hm,
+          start_full: s.iso,
+          date_time: s.iso,
+          end: e.hm,
+          end_full: e.iso,
+          all_day: false,
+          status: 'confirmed'
+        };
+      }
+      if (showCalendar) event.calendar = 'Calendar ' + (feed.index + 1);
+      events.push(event);
     }
-
-    var sDate = new Date(startRaw);
-    if (isNaN(sDate.getTime())) continue;
-    var s = localParts(sDate, tz);
-    var eDate = endRaw ? new Date(endRaw) : sDate;
-    var e = !isNaN(eDate.getTime()) ? localParts(eDate, tz) : s;
-    events.push({
-      summary: summary,
-      start: s.hm,
-      start_full: s.iso,
-      date_time: s.iso,
-      end: e.hm,
-      end_full: e.iso,
-      all_day: false,
-      status: 'confirmed'
-    });
   }
 
   events.sort(function (a, b) {

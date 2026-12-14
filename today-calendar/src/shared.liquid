@@ -182,6 +182,15 @@
     color: var(--cal-dim);
   }
 
+  .cal .cal__calendar, .side .cal__calendar {
+    color: var(--cal-dim);
+    white-space: nowrap;
+  }
+
+  .side__event .cal__calendar {
+    flex: 0 0 auto;
+  }
+
   .cal__list .cal__dayhead {
     margin-top: 6px;
   }
@@ -225,6 +234,7 @@
         {% assign dt = e.date_time | default: e.DTSTART %}
         {% assign d = dt | date: '%Y-%m-%d' %}
         {% assign title = e.summary | default: e.SUMMARY | default: '(No title)' %}
+        {% assign calendar = e.calendar | default: '' %}
         {% assign allday = e.all_day %}
         {% if allday == nil %}
           {% assign allday = false %}
@@ -254,8 +264,12 @@
             </div>
             <div class="content">
               <span class="cal__title title title--small{% if allday %} cal__title--allday{% endif %}">{{ title }}</span>
-              {% if tend != '' and allday != true %}
-                <span class="cal__time label label--small">&ndash; {{ tend }}</span>
+              {% if allday != true %}
+                {% if tend != '' or calendar != '' %}
+                  <span class="cal__time label label--small">{% if tend != '' %}&ndash; {{ tend }}{% endif %}{% if calendar != '' %}{% if tend != '' %} &middot; {% endif %}{{ calendar }}{% endif %}</span>
+                {% endif %}
+              {% elsif calendar != '' %}
+                <span class="cal__time label label--small cal__calendar">{{ calendar }}</span>
               {% endif %}
             </div>
           </div>
@@ -270,6 +284,7 @@
       {% assign dt = e.date_time | default: e.DTSTART %}
       {% assign d = dt | date: '%Y-%m-%d' %}
       {% assign title = e.summary | default: e.SUMMARY | default: '(No title)' %}
+      {% assign calendar = e.calendar | default: '' %}
       {% assign allday = e.all_day %}
       {% if allday == nil %}
         {% assign allday = false %}
@@ -294,9 +309,10 @@
         <div class="cal__event{% if allday %} cal__event--allday{% endif %}">
           {% if allday %}
             <span class="cal__title title title--small cal__title--allday">{{ title }}</span>
+            {% if calendar != '' %}<span class="cal__time label label--small cal__calendar">{{ calendar }}</span>{% endif %}
           {% else %}
             <span class="cal__title title title--small">{{ title }}</span>
-            <span class="cal__time label label--small">{% if tend != '' %}{{ tstart }} &ndash; {{ tend }}{% else %}{{ tstart }}{% endif %}</span>
+            <span class="cal__time label label--small">{% if tend != '' %}{{ tstart }} &ndash; {{ tend }}{% else %}{{ tstart }}{% endif %}{% if calendar != '' %} &middot; {{ calendar }}{% endif %}</span>
           {% endif %}
         </div>
       {% endif %}
@@ -327,6 +343,7 @@
       {% assign dt = e.date_time | default: e.DTSTART %}
       {% assign d = dt | date: '%Y-%m-%d' %}
       {% assign title = e.summary | default: e.SUMMARY | default: '(No title)' %}
+      {% assign calendar = e.calendar | default: '' %}
       {% assign allday = e.all_day %}
       {% if allday == nil %}
         {% assign allday = false %}
@@ -347,6 +364,7 @@
             <span class="cal__time label label--small">{{ tstart }}</span>
             <span class="cal__title title title--small">{{ title }}</span>
           {% endif %}
+          {% if calendar != '' %}<span class="cal__calendar label label--small">{{ calendar }}</span>{% endif %}
         </div>
       {% endif %}
     {% endfor %}

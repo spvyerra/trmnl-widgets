@@ -100,6 +100,29 @@ RSpec.describe 'Today: Calendar' do
 
     expect(screen).to have_text('Team standup')
     expect(screen).to have_text('Holiday feed event')
+    expect(screen).to have_text('Calendar 1')
+    expect(screen).to have_text('Calendar 2')
     expect(screen).to have_no_problems
+  end
+
+  it 'labels events by feed order only when multiple feeds are configured' do
+    single = trmnl.transform(mocks:, custom_fields:, now:)
+    expect(single.error).to be_nil
+    expect(single.data['events'].map { |event| event['calendar'] }.compact).to be_empty
+
+    second = { 'SUMMARY' => 'Holiday feed event', 'STATUS' => 'CONFIRMED',
+               'DTSTART' => (reference + 1.day).iso8601,
+               'DTEND' => (reference + 1.day + 3600).iso8601 }
+    fields = { 'ical_url' => "#{MOCK_URL},#{MOCK_URL_2}" }
+    multi = trmnl.transform(mocks: {
+      MOCK_URL => { json: { 'ical' => build_items(reference) } },
+      MOCK_URL_2 => { json: { 'ical' => [second] } }
+    }, custom_fields: fields, now:)
+
+    expect(multi.error).to be_nil
+    expect(multi.data['events'].map { |event| event['calendar'] }.uniq)
+      .to match_array(['Calendar 1', 'Calendar 2'])
+    holiday = multi.data['events'].find { |event| event['summary'] == 'Holiday feed event' }
+    expect(holiday['calendar']).to eq('Calendar 2')
   end
 end
