@@ -1,0 +1,267 @@
+<style>
+  .nba {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .nba__header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .nba__mark {
+    flex: 0 0 auto;
+    width: 58px;
+    height: 58px;
+    border: 3px solid currentColor;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: bold;
+  }
+
+  .nba__who {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nba__record {
+    margin-left: auto;
+    flex: 0 0 auto;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nba__live {
+    flex: 0 0 auto;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    padding: 6px 10px;
+  }
+
+  .nba__grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 0.95fr;
+    gap: 8px;
+  }
+
+  .nba__panel {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-gray-90, #222);
+    border-radius: 8px;
+    padding: 8px 10px;
+    overflow: hidden;
+  }
+
+  .nba__panelhead {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .nba__panel .list {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .nba__panel .item .meta {
+    width: auto;
+    min-width: 34px;
+  }
+
+  .nba__result {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 22px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-weight: bold;
+  }
+
+  .nba__game .content,
+  .nba__upcoming .content,
+  .nba__live .content {
+    min-width: 0;
+  }
+
+  .nba__dim {
+    color: var(--color-gray-50, #888);
+  }
+
+  .nba__empty {
+    padding: 8px 2px;
+  }
+
+  .nba__stats {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px 0;
+    padding: 2px 0;
+  }
+
+  .nba__stat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .nba__stat-value {
+    font-weight: bold;
+    white-space: nowrap;
+  }
+
+  .nba__stat-label {
+    color: var(--color-gray-50, #888);
+    white-space: nowrap;
+  }
+</style>
+
+{% template unavailable %}
+<div class="layout layout--col layout--center">
+  <span class="title title--large">{{ title }}</span>
+  <span class="description">{{ text }}</span>
+</div>
+{% endtemplate %}
+
+{% template game_row %}
+<div class="item nba__game">
+  <div class="meta">
+    {% if game.result != blank %}
+      <span class="nba__result">{{ game.result }}</span>
+    {% else %}
+      <span class="nba__result nba__dim">{{ game.status_label }}</span>
+    {% endif %}
+  </div>
+  <div class="content">
+    <span class="title title--small">{% if game.score_label != blank %}{{ game.score_label }} {% endif %}{{ game.opponent_label }}</span>
+    <span class="label label--small nba__dim">{{ game.date_label }}{% if game.round_label != blank %} &middot; {{ game.round_label }}{% endif %}{% if game.result_detail != blank %} &middot; {{ game.result_detail }}{% endif %}</span>
+  </div>
+</div>
+{% endtemplate %}
+
+{% template upcoming_row %}
+<div class="item nba__upcoming">
+  <div class="meta">
+    <span class="index">{{ game.time_label }}</span>
+  </div>
+  <div class="content">
+    <span class="title title--small">{{ game.opponent_label }}</span>
+    <span class="label label--small nba__dim">{{ game.date_label }}{% if game.is_today %} &middot; Today{% endif %}{% if game.round_label != blank %} &middot; {{ game.round_label }}{% endif %}</span>
+  </div>
+</div>
+{% endtemplate %}
+
+{% template live_game %}
+<div class="nba__live item">
+  <div class="meta">
+    <span class="nba__result">{{ game.score_label }}</span>
+  </div>
+  <div class="content">
+    <span class="title title--small">{{ game.opponent_label }}{% if game.round_label != blank %} &middot; {{ game.round_label }}{% endif %}</span>
+    <span class="label label--small nba__dim">{{ game.status_label }}</span>
+  </div>
+</div>
+{% endtemplate %}
+
+{% template standing_stats %}
+<div class="nba__stats">
+  <div class="nba__stat"><span class="nba__stat-label">Record</span><span class="nba__stat-value">{{ standing.record }}</span></div>
+  <div class="nba__stat"><span class="nba__stat-label">Win %</span><span class="nba__stat-value">{{ standing.win_pct }}</span></div>
+  <div class="nba__stat"><span class="nba__stat-label">Games behind</span><span class="nba__stat-value">{{ standing.games_behind }}</span></div>
+  <div class="nba__stat"><span class="nba__stat-label">Streak</span><span class="nba__stat-value">{{ standing.streak }}</span></div>
+  <div class="nba__stat"><span class="nba__stat-label">PPG for</span><span class="nba__stat-value">{{ standing.ppg_for }}</span></div>
+  <div class="nba__stat"><span class="nba__stat-label">PPG against</span><span class="nba__stat-value">{{ standing.ppg_against }}</span></div>
+  <div class="nba__stat"><span class="nba__stat-label">Projected seed</span><span class="nba__stat-value">{{ standing.projected_seed }}</span></div>
+  <div class="nba__stat"><span class="nba__stat-label">Last 10</span><span class="nba__stat-value">{{ standing.last_ten }}</span></div>
+</div>
+{% endtemplate %}
+
+{% template dashboard %}
+{% if schedule_error and standings_error %}
+  {% render 'unavailable', title: 'NBA unavailable', text: 'Check the team and try again.' %}
+{% else %}
+  <div class="nba layout layout--col layout--stretch">
+    <div class="nba__header">
+      <div class="nba__mark">{{ team.abbreviation }}</div>
+      <div class="nba__who">
+        <span class="title title--large">{{ team.name }}</span>
+        <span class="label label--small">{{ team.abbreviation }}{% if standing.conference != blank %} &middot; {{ standing.conference }}{% endif %}{% if season_label != blank %} &middot; {{ season_label }}{% endif %}</span>
+      </div>
+      <div class="nba__record">
+        <span class="title title--small">{{ standing.record }}</span>
+        <span class="label label--small nba__dim">{% if standing.win_pct != blank %}{{ standing.win_pct }} PCT{% endif %}{% if standing.streak != blank %}{% if standing.win_pct != blank %} &middot; {% endif %}{{ standing.streak }}{% endif %}{% if standing.games_behind != blank %}{% if standing.win_pct != blank or standing.streak != blank %} &middot; {% endif %}GB {{ standing.games_behind }}{% endif %}</span>
+      </div>
+    </div>
+
+    {% if live_game %}
+      {% render 'live_game', game: live_game %}
+    {% endif %}
+
+    <div class="nba__grid">
+      <section class="nba__panel">
+        <div class="nba__panelhead">
+          <span class="label label--small">Recent results</span>
+          {% if updated_label != blank %}<span class="label label--small nba__dim">Updated {{ updated_label }}</span>{% endif %}
+        </div>
+        <div class="list" data-list-limit="true" data-list-hidden-count="true">
+          {% if recent_games.size > 0 %}
+            {% for game in recent_games %}{% render 'game_row', game: game %}{% endfor %}
+          {% else %}
+            <span class="description nba__empty">No recent games</span>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="nba__panel">
+        <div class="nba__panelhead">
+          <span class="label label--small">Upcoming</span>
+        </div>
+        <div class="list" data-list-limit="true" data-list-hidden-count="true">
+          {% if upcoming_games.size > 0 %}
+            {% for game in upcoming_games %}{% render 'upcoming_row', game: game %}{% endfor %}
+          {% else %}
+            <span class="description nba__empty">No upcoming games</span>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="nba__panel">
+        <div class="nba__panelhead">
+          <span class="label label--small">Standings</span>
+          {% if standings_error %}<span class="label label--small nba__dim">Unavailable</span>{% endif %}
+        </div>
+        <div class="list">
+          {% if standings_error %}
+            <span class="description nba__empty">Standings unavailable</span>
+          {% else %}
+            {% render 'standing_stats', standing: standing %}
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+{% endif %}
+{% endtemplate %}
