@@ -1,0 +1,6 @@
+{% render 'dashboard', east: east, west: west, games: games, game_count: game_count, live_count: live_count, standings_error: standings_error, games_error: games_error %}
+
+<div class="title_bar">
+  <span class="title">NBA Today</span>
+  <span class="instance">{{ date_label }}{% if season_label != blank %} &middot; {{ season_label }}{% endif %}</span>
+</div>
