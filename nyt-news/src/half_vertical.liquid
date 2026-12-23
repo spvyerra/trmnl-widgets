@@ -1,0 +1,12 @@
+{% if items == nil %}{% assign items = '' | split: '|' %}{% endif %}
+<div class="news news--vertical">
+  {% if items.size > 0 %}
+    {% for item in items limit: 5 %}
+      {% render 'story_row', item: item %}
+    {% endfor %}
+  {% else %}
+    <div class="layout layout--col layout--center news__empty">
+      <span class="title title--small">No stories</span>
+    </div>
+  {% endif %}
+</div>

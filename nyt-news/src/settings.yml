@@ -1,0 +1,26 @@
+#
+# Changes to this file will be overwritten by `trmnlp pull`.
+#
+# Docs: https://help.trmnl.com/en/articles/10542599-importing-and-exporting-private-plugins#h_581fb988f0
+#
+---
+strategy: polling
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: latest
+polling_url: |
+  {% assign raw = nyt_sections | default: 'HomePage' %}
+  {% assign feeds = raw | split: ',' %}
+  {% for s in feeds %}{% assign slug = s | strip %}{% if slug != '' %}https://rss.nytimes.com/services/xml/rss/nyt/{{ slug | url_encode }}.xml
+  {% endif %}{% endfor %}
+name: 'NYT News'
+description: 'Top NYT stories with images.'
+refresh_interval: 30
+custom_fields:
+  - keyname: nyt_sections
+    field_type: text
+    name: NYT sections
+    description: 'Comma-separated NYT RSS section slugs, e.g. HomePage, US, World, Technology, Business, Science, Health, Politics, Climate, Opinion, NYRegion. Case-sensitive; nytimes.com/rss lists every feed.'
+    default: 'HomePage'
