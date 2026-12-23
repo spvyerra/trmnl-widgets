@@ -12,6 +12,8 @@ Each top-level folder is an independent plugin project (`.trmnlp.yml` + `src/`).
 | [ticktick-6days](ticktick-6days/) | Undone TickTick tasks for the next 6 days in a 3x2 day grid (full view), agenda list in the smaller layouts. |
 | [nws-weather](nws-weather/) | US weather from api.weather.gov: current conditions, next 12 hours, and tomorrow's high/low for any lat/lon. |
 | [nyt-news](nyt-news/) | Top NYT stories from configurable section RSS feeds: featured story plus headline list with images. |
+| [nba-team](nba-team/) | One NBA team's recent results, upcoming schedule, standings, and live score from ESPN's public API. Full view only; smaller layouts show a placeholder. |
+| [nba-today](nba-today/) | NBA playoff-seed standings and today's games from ESPN's public API. Full view only; smaller layouts show a placeholder. |
 
 ## Develop
 

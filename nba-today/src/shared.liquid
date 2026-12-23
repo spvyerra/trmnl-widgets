@@ -1,0 +1,146 @@
+<style>
+  .nba-today {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .nba-today__grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.12fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .nba-today__panel {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-gray-90, #222);
+    border-radius: 8px;
+    padding: 6px 10px;
+    overflow: hidden;
+  }
+
+  .nba-today__panelhead {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+
+  .nba-today__panel .list {
+    flex: 1;
+    min-height: 0;
+    gap: 4px;
+  }
+
+  .nba-today__standing .meta,
+  .nba-today__game .meta {
+    width: auto;
+    min-width: 42px;
+  }
+
+  .nba-today__standing .content,
+  .nba-today__game .content {
+    min-width: 0;
+  }
+
+  .nba-today__team {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nba-today__dim {
+    color: var(--color-gray-50, #888);
+  }
+
+  .nba-today__empty {
+    padding: 8px 2px;
+  }
+</style>
+
+{% template unavailable %}
+<div class="layout layout--col layout--center">
+  <span class="title title--large">{{ title }}</span>
+  <span class="description">{{ text }}</span>
+</div>
+{% endtemplate %}
+
+{% template standing_row %}
+<div class="item nba-today__standing">
+  <div class="meta">
+    <span class="index">#{{ team.seed }}</span>
+  </div>
+  <div class="content">
+    <span class="title title--small nba-today__team">{{ team.name }}</span>
+    <span class="label label--small nba-today__dim">{{ team.record }}{% if team.games_behind != blank %} &middot; GB {{ team.games_behind }}{% endif %}{% if team.last_ten != blank %} &middot; L10 {{ team.last_ten }}{% endif %}{% if team.streak != blank %} &middot; {{ team.streak }}{% endif %}</span>
+  </div>
+</div>
+{% endtemplate %}
+
+{% template standings_panel %}
+<section class="nba-today__panel">
+  <div class="nba-today__panelhead">
+    <span class="label label--small">{{ title }}</span>
+    <span class="label label--small nba-today__dim">Top 10</span>
+  </div>
+  <div class="list" data-list-limit="true" data-list-hidden-count="true">
+    {% if teams.size > 0 %}
+      {% for team in teams %}{% render 'standing_row', team: team %}{% endfor %}
+    {% else %}
+      <span class="description nba-today__empty">{% if standings_error %}Standings unavailable{% else %}No playoff seeds{% endif %}</span>
+    {% endif %}
+  </div>
+</section>
+{% endtemplate %}
+
+{% template game_row %}
+<div class="item nba-today__game">
+  <div class="meta">
+    <span class="index">{{ game.time_label }}</span>
+  </div>
+  <div class="content">
+    <span class="title title--small nba-today__team">{{ game.headline }}</span>
+    <span class="label label--small nba-today__dim">{{ game.detail_label }}</span>
+  </div>
+</div>
+{% endtemplate %}
+
+{% template games_panel %}
+<section class="nba-today__panel">
+  <div class="nba-today__panelhead">
+    <span class="label label--small">Today</span>
+    <span class="label label--small nba-today__dim">{{ game_count }} games{% if live_count > 0 %} &middot; {{ live_count }} live{% endif %}</span>
+  </div>
+  <div class="list" data-list-limit="true" data-list-hidden-count="true">
+    {% if games.size > 0 %}
+      {% for game in games %}{% render 'game_row', game: game %}{% endfor %}
+    {% else %}
+      <span class="description nba-today__empty">{% if games_error %}Games unavailable{% else %}No games today{% endif %}</span>
+    {% endif %}
+  </div>
+</section>
+{% endtemplate %}
+
+{% template dashboard %}
+{% if standings_error and games_error %}
+  {% render 'unavailable', title: 'NBA unavailable', text: 'ESPN data could not be loaded.' %}
+{% else %}
+  <div class="nba-today layout layout--col layout--stretch">
+    <div class="nba-today__grid">
+      {% render 'games_panel', games: games, game_count: game_count, live_count: live_count, games_error: games_error %}
+      {% render 'standings_panel', title: 'Western Conference', teams: west, standings_error: standings_error %}
+      {% render 'standings_panel', title: 'Eastern Conference', teams: east, standings_error: standings_error %}
+    </div>
+  </div>
+{% endif %}
+{% endtemplate %}
