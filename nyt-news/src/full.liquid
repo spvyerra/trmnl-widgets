@@ -1,0 +1,25 @@
+{% if items == nil %}{% assign items = '' | split: '|' %}{% endif %}
+<div class="news">
+  {% if items.size > 0 %}
+    {% assign top = items.first %}
+    <div class="news__featured">
+      {% if top.image != blank %}<img class="image news__feat-img" src="{{ top.image }}" alt="">{% endif %}
+      <div class="news__feat-body">
+        <span class="news__kicker label label--small">The New York Times</span>
+        <span class="news__feat-title title title--large" data-clamp="3">{{ top.title }}</span>
+        {% if top.summary != blank %}<span class="news__feat-summary description" data-clamp="4">{{ top.summary }}</span>{% endif %}
+        {% if top.meta != blank %}<span class="label label--small">{{ top.meta }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="news__list">
+      {% for item in items limit: 4 offset: 1 %}
+        {% render 'story_row', item: item, show_summary: false %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="layout layout--col layout--center news__empty">
+      <span class="title title--large">No stories</span>
+      <span class="description">Check the NYT section names</span>
+    </div>
+  {% endif %}
+</div>

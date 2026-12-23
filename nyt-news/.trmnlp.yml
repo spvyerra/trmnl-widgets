@@ -1,0 +1,15 @@
+---
+watch:
+  - ".trmnlp.yml"
+  - src
+time_zone: America/Los_Angeles
+custom_fields:
+  nyt_sections: "HomePage"
+variables:
+  trmnl: {}
+# Mock feeds point images at this host; serve them from tests/fixtures so test
+# renders never depend on the live CDN.
+asset_overrides:
+  https://nyt-news.test/: tests/fixtures/images/
+ignored_lint_rules:
+- author_contact_method
