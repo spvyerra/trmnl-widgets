@@ -1,0 +1,19 @@
+---
+strategy: polling
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: latest
+polling_url: "https://query2.finance.yahoo.com/v8/finance/spark?symbols={{ tickers | replace: ' ', '' }}&range=2y&interval=1d"
+polling_headers: |
+  User-Agent=trmnl-widgets stocks
+  Accept=application/json
+name: 'Stock Prices'
+description: 'Daily price and % change.'
+refresh_interval: 60
+custom_fields:
+  - keyname: tickers
+    field_type: string
+    name: Tickers
+    description: 'Comma-separated Yahoo Finance symbols, e.g. AAPL,MSFT,NVDA. US stocks and ETFs.'
