@@ -21,7 +21,12 @@ custom_fields:
   - keyname: ical_url
     field_type: text
     name: iCal URLs
-    description: 'Secret iCal addresses from Google Calendar settings (Integrate calendar). Add one address per line to merge calendars; events are labeled Calendar 1, Calendar 2, etc. Read-only feeds, no sign-in needed.'
+    description: 'Secret iCal addresses from Google Calendar settings (Integrate calendar). Add one address per line to merge calendars; optionally label each feed with Calendar names below. Read-only feeds, no sign-in needed.'
+    default: ''
+  - keyname: calendar_names
+    field_type: text
+    name: Calendar names
+    description: 'Optional comma-separated labels for the iCal URLs above, in the same order. Blank entries fall back to Calendar 1, Calendar 2, etc.'
     default: ''
   - keyname: light_mode
     field_type: select

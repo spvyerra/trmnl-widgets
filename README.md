@@ -6,7 +6,7 @@ Each top-level folder is an independent plugin project (`.trmnlp.yml` + `src/`).
 
 | Widget | What it does |
 |---|---|
-| [today-calendar](today-calendar/) | Today and the days ahead from any iCal feed (Google Calendar etc.). Multiple feeds auto-labeled by order, light theme default, all four screen layouts. |
+| [today-calendar](today-calendar/) | Today and the days ahead from any iCal feed (Google Calendar etc.). Multiple feeds can use custom source labels, light theme default, all four screen layouts. |
 | [ticktick](ticktick/) | Undone TickTick tasks grouped into today / tomorrow / day-after columns. Work in progress - needs its project-name map generalized before it is shareable. |
 | [ticktick-today](ticktick-today/) | Today's undone and overdue TickTick tasks plus today's habit check-ins. |
 | [ticktick-6days](ticktick-6days/) | Undone TickTick tasks for the next 6 days in a 3x2 day grid (full view), agenda list in the smaller layouts. |
