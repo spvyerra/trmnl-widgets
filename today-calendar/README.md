@@ -14,7 +14,8 @@ This is a [trmnlp](https://github.com/usetrmnl/trmnlp) plugin - everything lives
    - Google Calendar: Settings -> your calendar -> "Integrate calendar" -> copy the "Secret address in iCal format".
    - Other providers expose a similar read-only iCal feed URL.
 2. Add the plugin to TRMNL (or your self-hosted server) and fill in the custom fields:
-   - **iCal URLs** - the feed URLs. Add one address per line to merge several calendars; events are labeled `Calendar 1`, `Calendar 2`, etc. in that order.
+   - **iCal URLs** - the feed URLs. Add one address per line to merge several calendars.
+   - **Calendar names** - optional comma-separated labels matching the iCal URLs in order. Blank entries fall back to `Calendar 1`, `Calendar 2`, etc.
    - **Theme** - `Light` (default) or `Dark`.
 
 That's it. No account, no API key - the feed URL itself is the credential, so keep it private.

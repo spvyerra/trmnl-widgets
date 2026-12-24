@@ -35,6 +35,11 @@ function collectFeeds(input) {
 function run(input) {
   var trmnl = input.trmnl || {};
   var tz = ((trmnl.user || {}).time_zone_iana) || 'UTC';
+  var customFields = ((trmnl.plugin_settings || {}).custom_fields_values) || {};
+  var calendarNames = String(customFields.calendar_names || '').split(/[,\n]/);
+  for (var n = 0; n < calendarNames.length; n++) {
+    calendarNames[n] = calendarNames[n].replace(/^\s+|\s+$/g, '');
+  }
 
   var events = [];
   var collected = collectFeeds(input);
@@ -74,7 +79,10 @@ function run(input) {
           status: 'confirmed'
         };
       }
-      if (showCalendar) event.calendar = 'Calendar ' + (feed.index + 1);
+      if (showCalendar) {
+        var calendarName = calendarNames[feed.index] || '';
+        event.calendar = calendarName !== '' ? calendarName : 'Calendar ' + (feed.index + 1);
+      }
       events.push(event);
     }
   }

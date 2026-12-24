@@ -92,7 +92,8 @@ RSpec.describe 'Today: Calendar' do
     second = { 'SUMMARY' => 'Holiday feed event', 'STATUS' => 'CONFIRMED',
                'DTSTART' => (reference + 1.day).iso8601,
                'DTEND' => (reference + 1.day + 3600).iso8601 }
-    fields = { 'ical_url' => "#{MOCK_URL}\n#{MOCK_URL_2}" }
+    fields = { 'ical_url' => "#{MOCK_URL}\n#{MOCK_URL_2}",
+               'calendar_names' => 'Work calendar, Family calendar' }
     screen = trmnl.render(mocks: {
       MOCK_URL => { json: { 'ical' => build_items(reference) } },
       MOCK_URL_2 => { json: { 'ical' => [second] } }
@@ -100,8 +101,8 @@ RSpec.describe 'Today: Calendar' do
 
     expect(screen).to have_text('Team standup')
     expect(screen).to have_text('Holiday feed event')
-    expect(screen).to have_text('Calendar 1')
-    expect(screen).to have_text('Calendar 2')
+    expect(screen).to have_text('Work calendar')
+    expect(screen).to have_text('Family calendar')
     expect(screen).to have_no_problems
   end
 
@@ -114,15 +115,25 @@ RSpec.describe 'Today: Calendar' do
                'DTSTART' => (reference + 1.day).iso8601,
                'DTEND' => (reference + 1.day + 3600).iso8601 }
     fields = { 'ical_url' => "#{MOCK_URL},#{MOCK_URL_2}" }
-    multi = trmnl.transform(mocks: {
+    multi_mocks = {
       MOCK_URL => { json: { 'ical' => build_items(reference) } },
       MOCK_URL_2 => { json: { 'ical' => [second] } }
-    }, custom_fields: fields, now:)
+    }
+    multi = trmnl.transform(mocks: multi_mocks, custom_fields: fields, now:)
 
     expect(multi.error).to be_nil
     expect(multi.data['events'].map { |event| event['calendar'] }.uniq)
       .to match_array(['Calendar 1', 'Calendar 2'])
     holiday = multi.data['events'].find { |event| event['summary'] == 'Holiday feed event' }
     expect(holiday['calendar']).to eq('Calendar 2')
+
+    named = trmnl.transform(mocks: multi_mocks,
+                            custom_fields: fields.merge('calendar_names' => 'Work, Family'), now:)
+
+    expect(named.error).to be_nil
+    expect(named.data['events'].map { |event| event['calendar'] }.uniq)
+      .to match_array(['Work', 'Family'])
+    named_holiday = named.data['events'].find { |event| event['summary'] == 'Holiday feed event' }
+    expect(named_holiday['calendar']).to eq('Family')
   end
 end
