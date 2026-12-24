@@ -1,0 +1,213 @@
+<style>
+  .stk__head,
+  .stk__row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .stk__head {
+    color: var(--color-gray-50, #888);
+    padding-bottom: 4px;
+  }
+
+  .stk__row {
+    border-top: 1px solid var(--color-gray-90, #222);
+    padding: 7px 0;
+  }
+
+  .stk__sym {
+    flex: 0 0 76px;
+    font-weight: bold;
+    overflow: hidden;
+  }
+
+  .stk__price {
+    flex: 0 0 88px;
+    text-align: right;
+  }
+
+  .stk__cell {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .stk__dir--down {
+    color: var(--color-gray-50, #888);
+  }
+
+  .stk__row--stack {
+    align-items: stretch;
+    gap: 4px;
+    padding: 6px 0;
+  }
+
+  .stk__id {
+    flex: 0 0 104px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .stk__id .sym {
+    font-weight: bold;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .stk__id .price {
+    color: var(--color-gray-50, #888);
+    font-size: 0.8rem;
+  }
+
+  .stk__cell--stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+
+  .stk__cell--stack .pct {
+    color: var(--color-gray-50, #888);
+    font-size: 0.7rem;
+  }
+
+  .stk__row--tiny {
+    align-items: stretch;
+    gap: 6px;
+    padding: 6px 0;
+  }
+
+  .stk__row--tiny .stk__id {
+    flex-basis: 76px;
+  }
+
+  .stk__grid {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 8px;
+  }
+
+  .stk__cell--tiny {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.3;
+    font-size: 0.75rem;
+    min-width: 0;
+  }
+
+  .stk__cell--tiny .ln1 {
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .stk__cell--tiny .tag {
+    color: var(--color-gray-50, #888);
+    font-size: 0.65rem;
+    margin-right: 4px;
+  }
+
+  .stk__cell--tiny .pct {
+    color: var(--color-gray-50, #888);
+    font-size: 0.7rem;
+  }
+
+  .stk__empty {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+  }
+</style>
+
+{% template stock_row %}
+{% if mode == 'compact' %}
+<div class="stk__row stk__row--stack">
+  <div class="stk__id">
+    <span class="sym">{{ stock.symbol }}</span>
+    <span class="price">{{ stock.price }}</span>
+  </div>
+  {% for p in stock.periods %}
+    <div class="stk__cell stk__cell--stack stk__dir--{{ p.dir }}">
+      <span class="usd">{{ p.usd }}</span>
+      <span class="pct">{{ p.pct }}</span>
+    </div>
+  {% endfor %}
+</div>
+{% elsif mode == 'tiny' %}
+<div class="stk__row stk__row--tiny">
+  <div class="stk__id">
+    <span class="sym">{{ stock.symbol }}</span>
+    <span class="price">{{ stock.price }}</span>
+  </div>
+  <div class="stk__grid">
+    {% for p in stock.periods %}
+      <div class="stk__cell stk__cell--tiny stk__dir--{{ p.dir }}">
+        <span class="ln1"><span class="tag">{{ p.short }}</span>{{ p.usd }}</span>
+        <span class="pct">{{ p.pct }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div class="stk__row">
+  <span class="stk__sym">{{ stock.symbol }}</span>
+  <span class="stk__price">{{ stock.price }}</span>
+  {% for p in stock.periods %}
+    <span class="stk__cell stk__dir--{{ p.dir }}">{{ p.cell }}</span>
+  {% endfor %}
+</div>
+{% endif %}
+{% endtemplate %}
+
+{% template stocks %}
+{% if error or count == 0 %}
+  <div class="layout layout--col layout--center stk__empty">
+    {% if tickers_blank %}
+      <span class="title title--large">Add tickers</span>
+      <span class="description">Set comma-separated symbols in the plugin's custom fields.</span>
+    {% else %}
+      <span class="title title--large">Prices unavailable</span>
+      <span class="description">Check the ticker symbols and try again.</span>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="layout layout--col layout--stretch">
+    <div class="list" data-list-limit="true" data-list-hidden-count="true">
+      {% if mode == 'compact' %}
+        {% assign compact_labels = '1D,1W,1M,1Y' | split: ',' %}
+        <div class="stk__head stk__row--stack label label--small">
+          <span class="stk__id">Ticker</span>
+          {% for label in compact_labels %}<span class="stk__cell stk__cell--stack">{{ label }}</span>{% endfor %}
+        </div>
+      {% elsif mode == 'tiny' %}
+        <div class="stk__head stk__row--tiny label label--small">
+          <span class="stk__id">Ticker</span>
+          <div class="stk__grid">
+            {% for label in period_labels %}<span class="stk__cell stk__cell--tiny">{{ label }}</span>{% endfor %}
+          </div>
+        </div>
+      {% else %}
+        <div class="stk__head label label--small">
+          <span class="stk__sym">Ticker</span>
+          <span class="stk__price">Price</span>
+          {% for label in period_labels %}<span class="stk__cell">{{ label }}</span>{% endfor %}
+        </div>
+      {% endif %}
+      {% for stock in stocks %}{% render 'stock_row', stock: stock, mode: mode %}{% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endtemplate %}

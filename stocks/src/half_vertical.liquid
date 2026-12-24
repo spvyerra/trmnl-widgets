@@ -1,0 +1,8 @@
+{% assign tickers_blank = true %}{% if trmnl.plugin_settings.custom_fields_values.tickers != blank %}{% assign tickers_blank = false %}{% endif %}
+{% if trmnl.device.orientation == 'portrait' %}{% assign mode = 'tiny' %}{% else %}{% assign mode = 'compact' %}{% endif %}
+{% render 'stocks', mode: mode, error: error, count: count, period_labels: period_labels, stocks: stocks, tickers_blank: tickers_blank %}
+
+<div class="title_bar">
+  <span class="title">Stock Prices</span>
+  <span class="instance">{{ count }} tickers</span>
+</div>
