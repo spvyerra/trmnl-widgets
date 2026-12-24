@@ -181,6 +181,33 @@ RSpec.describe 'NBA Team' do
     expect(screen).to have_no_problems
   end
 
+  it 'shows a live-game banner when a game is in progress' do
+    live_date = zone.local(2026, 12, 19, 11, 30).iso8601
+    final_date = zone.local(2026, 12, 17, 19, 0).iso8601
+    upcoming_date = zone.local(2026, 12, 22, 19, 0).iso8601
+    live_mocks = {
+      schedule_url('BOS') => {
+        json: schedule_doc('BOS', [
+          final_game('401000007', final_date, 'BOS', 'ATL', home: true,
+                     team_score: '112', opponent_score: '104'),
+          game_event('401000008', live_date, 'BOS', 'NY', home: false,
+                     team_score: '58', opponent_score: '61',
+                     state: 'in', name: 'STATUS_IN_PROGRESS', completed: false,
+                     short_detail: 'Q3 4:12'),
+          scheduled_game('401000009', upcoming_date, 'BOS', 'WSH', home: true)
+        ])
+      },
+      STANDINGS_URL => { json: standings_doc }
+    }
+
+    screen = trmnl.render(mocks: live_mocks, custom_fields:, now:)
+
+    expect(screen).to have_text('58-61')
+    expect(screen).to have_text('@ New York Knicks')
+    expect(screen).to have_text('Q3 4:12')
+    expect(screen).to have_no_problems
+  end
+
   it 'transforms ESPN schedule and standings into dashboard data' do
     result = trmnl.transform(mocks:, custom_fields:, now:)
 

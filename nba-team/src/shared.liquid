@@ -48,7 +48,13 @@
     flex: 0 0 auto;
     border: 1px solid currentColor;
     border-radius: 8px;
-    padding: 6px 10px;
+    padding: 10px 14px;
+  }
+
+  .nba__live .nba__result {
+    min-width: 44px;
+    height: 26px;
+    padding: 0 8px;
   }
 
   .nba__grid {
@@ -83,7 +89,8 @@
     min-height: 0;
   }
 
-  .nba__panel .item .meta {
+  .nba__panel .item .meta,
+  .nba__live .meta {
     width: auto;
     min-width: 34px;
   }
@@ -180,7 +187,7 @@
     <span class="nba__result">{{ game.score_label }}</span>
   </div>
   <div class="content">
-    <span class="title title--small">{{ game.opponent_label }}{% if game.round_label != blank %} &middot; {{ game.round_label }}{% endif %}</span>
+    <span class="title title--small">{% if game.is_home %}vs {% else %}@ {% endif %}{{ game.opponent_name }}{% if game.round_label != blank %} &middot; {{ game.round_label }}{% endif %}</span>
     <span class="label label--small nba__dim">{{ game.status_label }}</span>
   </div>
 </div>
